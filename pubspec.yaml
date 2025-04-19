@@ -1,0 +1,44 @@
+name: wbershop
+description: "agenda tu cita y ahorra tiempo ya."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.7.0-209.1.beta
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.2
+
+  # Firebase dependencies
+  firebase_core: ^2.30.0
+  firebase_auth: ^4.19.0
+  cloud_firestore: ^4.17.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/logo_wbershop.png
+    - assets/tatuajes.jpg
+    - assets/veterinarias.jpg
+    - assets/spas.jpg
+    - assets/salom.jpg
+    - assets/barberia.webp
+    - assets/cat_barberias.png
+    - assets/cat_salones.png
+    - assets/cat_spa.png
+    - assets/cat_veterinarias.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/logo_wbershop.png"

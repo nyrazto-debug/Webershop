@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "686089403288",
+    "project_id": "wbershop-4a07c",
+    "storage_bucket": "wbershop-4a07c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:686089403288:android:46032a92961c82c2ff89ed",
+        "android_client_info": {
+          "package_name": "com.zaremgrup.wbershopapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC4CFbRG_imrmPWXx5VNi7FigaRKRqKXoI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
