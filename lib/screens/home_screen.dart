@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // 👈 Import necesario
 import 'pantalla_categorias_tienda.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -24,6 +25,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+
+    // 🔐 IMPRIMIR EL UID DEL USUARIO ACTUAL EN CONSOLA
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      debugPrint('✅ UID del usuario actual: ${user.uid}');
+    } else {
+      debugPrint('⚠️ No hay usuario autenticado.');
+    }
+
     _pageController = PageController(viewportFraction: 0.85)
       ..addListener(() {
         if (_pageController.page == imagenes.length - 1) {

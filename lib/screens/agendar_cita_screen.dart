@@ -1,0 +1,140 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+class AgendarCitaScreen extends StatefulWidget {
+  final String tiendaId;
+  final String servicio;
+
+  const AgendarCitaScreen({
+    super.key,
+    required this.tiendaId,
+    required this.servicio,
+  });
+
+  @override
+  State<AgendarCitaScreen> createState() => _AgendarCitaScreenState();
+}
+
+class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
+  DateTime? _fechaSeleccionada;
+  TimeOfDay? _horaSeleccionada;
+
+  Future<void> _seleccionarFecha(BuildContext context) async {
+    final DateTime? fecha = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now().add(const Duration(days: 1)),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 30)),
+      builder: (context, child) => Theme(data: ThemeData.dark(), child: child!),
+    );
+    if (fecha != null && mounted) {
+      setState(() {
+        _fechaSeleccionada = fecha;
+      });
+    }
+  }
+
+  Future<void> _seleccionarHora(BuildContext context) async {
+    final TimeOfDay? hora = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+      builder: (context, child) => Theme(data: ThemeData.dark(), child: child!),
+    );
+    if (hora != null && mounted) {
+      setState(() {
+        _horaSeleccionada = hora;
+      });
+    }
+  }
+
+  Future<void> _guardarCita() async {
+    if (_fechaSeleccionada == null || _horaSeleccionada == null) return;
+
+    final fecha = DateFormat('yyyy-MM-dd').format(_fechaSeleccionada!);
+    final hora = _horaSeleccionada!.format(context);
+
+    final cita = {
+      'fecha': fecha,
+      'hora': hora,
+      'servicio': widget.servicio,
+      'creadoEn': FieldValue.serverTimestamp(),
+    };
+
+    await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(widget.tiendaId)
+        .collection('citas')
+        .add(cita);
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cita agendada exitosamente'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fechaTexto = _fechaSeleccionada != null
+        ? DateFormat('EEEE dd MMMM', 'es_ES').format(_fechaSeleccionada!)
+        : 'Selecciona una fecha';
+
+    final horaTexto = _horaSeleccionada != null
+        ? _horaSeleccionada!.format(context)
+        : 'Selecciona una hora';
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        title: const Text('Agendar cita'),
+        backgroundColor: Colors.amber[700],
+        foregroundColor: Colors.black,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Servicio: ${widget.servicio}', style: const TextStyle(color: Colors.white, fontSize: 18)),
+            const SizedBox(height: 30),
+
+            // Fecha
+            const Text('Fecha', style: TextStyle(color: Colors.amber, fontSize: 16)),
+            TextButton(
+              onPressed: () => _seleccionarFecha(context),
+              child: Text(fechaTexto, style: const TextStyle(color: Colors.white70)),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Hora
+            const Text('Hora', style: TextStyle(color: Colors.amber, fontSize: 16)),
+            TextButton(
+              onPressed: () => _seleccionarHora(context),
+              child: Text(horaTexto, style: const TextStyle(color: Colors.white70)),
+            ),
+
+            const Spacer(),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _guardarCita,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.amber,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                child: const Text('Confirmar cita', style: TextStyle(color: Colors.black)),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}

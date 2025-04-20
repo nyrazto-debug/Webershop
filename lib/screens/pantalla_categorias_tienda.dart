@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../categorias/lista_tiendas_por_categoria.dart'; // ✅ Importa la versión real
 
 class PantallaCategoriasTienda extends StatelessWidget {
   const PantallaCategoriasTienda({super.key});
@@ -59,31 +60,6 @@ class PantallaCategoriasTienda extends StatelessWidget {
               ),
             );
           },
-        ),
-      ),
-    );
-  }
-}
-
-// Pantalla temporal para probar la navegación:
-class ListaTiendasPorCategoria extends StatelessWidget {
-  final String categoria;
-
-  const ListaTiendasPorCategoria({super.key, required this.categoria});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(categoria),
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-      ),
-      backgroundColor: Colors.black,
-      body: const Center(
-        child: Text(
-          'Aquí irán las tiendas de esta categoría',
-          style: TextStyle(color: Colors.white),
         ),
       ),
     );

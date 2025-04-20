@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+
 import 'screens/home_screen.dart';
 import 'screens/seleccion_rol_screen.dart';
 import 'screens/registro_cliente_screen.dart';
 import 'screens/registro_tienda_screen.dart';
-import 'screens/perfil_tienda.dart';
+import 'screens/perfil_tienda_screen.dart'; // Perfil privado
 import 'screens/explorar_tiendas_screen.dart';
 import 'screens/citas_tienda.dart';
+import 'screens/carrito_screen.dart'; // 👈 Agregada
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   runApp(const WbershopApp());
 }
 
@@ -33,9 +38,10 @@ class WbershopApp extends StatelessWidget {
         '/seleccion-rol': (context) => const SeleccionRolScreen(),
         '/registro-cliente': (context) => const RegistroClienteScreen(),
         '/registro-tienda': (context) => const RegistroTiendaScreen(),
-        '/perfil-tienda': (context) => const PerfilTienda(),
+        '/perfil-tienda': (context) => const PerfilTiendaScreen(),
         '/explorar-tiendas': (context) => const ExplorarTiendasScreen(),
         '/citas-tienda': (context) => const CitasTienda(),
+        '/carrito': (context) => const CarritoScreen(), // ✅ NUEVA RUTA
       },
     );
   }
