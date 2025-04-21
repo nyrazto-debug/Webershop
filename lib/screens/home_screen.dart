@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'pantalla_categorias_tienda.dart';
+import 'perfil_cliente_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -46,18 +47,14 @@ class _HomeScreenState extends State<HomeScreen> {
       _pantallaInicio(),
       const PantallaCategoriasTienda(),
       const Center(child: Text("Carrito", style: TextStyle(color: Colors.white))),
-      const SizedBox.shrink(), // 👈 Pantalla vacía, navegación con push al login
+      const PerfilClienteScreen(), // ✅ Perfil real aquí
     ];
   }
 
   void _onItemTapped(int index) {
-    if (index == 3) {
-      Navigator.pushNamed(context, '/login'); // 👈 Navegar al login
-    } else {
-      setState(() {
-        _indiceSeleccionado = index;
-      });
-    }
+    setState(() {
+      _indiceSeleccionado = index;
+    });
   }
 
   Widget _pantallaInicio() {
