@@ -11,38 +11,67 @@ class SeleccionRolScreen extends StatelessWidget {
         title: const Text('Selecciona tu Rol'),
         backgroundColor: Colors.amber[700],
         foregroundColor: Colors.black,
+        elevation: 0,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(30),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              '¿Cómo deseas registrarte?',
-              style: TextStyle(color: Colors.white, fontSize: 20),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 40),
-            ElevatedButton(
-              onPressed: () => Navigator.pushNamed(context, '/registro-cliente'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amber[700],
-                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const CircleAvatar(
+                backgroundImage: AssetImage('assets/logo_wbershop.png'),
+                radius: 50,
               ),
-              child: const Text('Como Cliente', style: TextStyle(fontSize: 16, color: Colors.black)),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => Navigator.pushNamed(context, '/registro-tienda'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amber[700],
-                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              const SizedBox(height: 32),
+
+              const Text(
+                '¿Cómo deseas registrarte?',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
               ),
-              child: const Text('Como Tienda', style: TextStyle(fontSize: 16, color: Colors.black)),
-            ),
-          ],
+              const SizedBox(height: 40),
+
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.amber,
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 5,
+                  ),
+                  onPressed: () => Navigator.pushNamed(context, '/registro-cliente'),
+                  child: const Text('Como Cliente'),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.amber,
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 5,
+                  ),
+                  onPressed: () => Navigator.pushNamed(context, '/registro'),
+                  child: const Text('Como Tienda'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

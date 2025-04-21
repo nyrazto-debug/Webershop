@@ -22,7 +22,9 @@ class ListaTiendasPorCategoria extends StatelessWidget {
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: Colors.amber));
+            return const Center(
+              child: CircularProgressIndicator(color: Colors.amber),
+            );
           }
 
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
@@ -41,8 +43,15 @@ class ListaTiendasPorCategoria extends StatelessWidget {
             itemCount: tiendas.length,
             itemBuilder: (context, index) {
               final tienda = tiendas[index];
-              final nombre = tienda['nombre'] ?? 'Sin nombre';
-              final logoUrl = tienda['logoUrl'] ?? '';
+              final data = tienda.data() as Map<String, dynamic>?;
+
+              // Validar si el documento tiene datos
+              if (data == null) {
+                return const SizedBox.shrink();
+              }
+
+              final nombre = data['nombre'] ?? 'Sin nombre';
+              final logoUrl = data['logoUrl'] ?? '';
 
               return Container(
                 margin: const EdgeInsets.only(bottom: 16),

@@ -12,7 +12,20 @@
           "package_name": "com.zaremgrup.wbershopapp"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "686089403288-89f9li9kis5rbmgioku7ouckblbbbhvq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zaremgrup.wbershopapp",
+            "certificate_hash": "caf3ec73fff20de87cc2d55e75a9215560022d53"
+          }
+        },
+        {
+          "client_id": "686089403288-9mjup6c1c7obm0ngdlcln2atrtkb1sar.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC4CFbRG_imrmPWXx5VNi7FigaRKRqKXoI"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "686089403288-9mjup6c1c7obm0ngdlcln2atrtkb1sar.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // 👈 Import necesario
+import 'package:firebase_auth/firebase_auth.dart';
 import 'pantalla_categorias_tienda.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -26,7 +26,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
 
-    // 🔐 IMPRIMIR EL UID DEL USUARIO ACTUAL EN CONSOLA
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       debugPrint('✅ UID del usuario actual: ${user.uid}');
@@ -47,14 +46,18 @@ class _HomeScreenState extends State<HomeScreen> {
       _pantallaInicio(),
       const PantallaCategoriasTienda(),
       const Center(child: Text("Carrito", style: TextStyle(color: Colors.white))),
-      const Center(child: Text("Perfil", style: TextStyle(color: Colors.white))),
+      const SizedBox.shrink(), // 👈 Pantalla vacía, navegación con push al login
     ];
   }
 
   void _onItemTapped(int index) {
-    setState(() {
-      _indiceSeleccionado = index;
-    });
+    if (index == 3) {
+      Navigator.pushNamed(context, '/login'); // 👈 Navegar al login
+    } else {
+      setState(() {
+        _indiceSeleccionado = index;
+      });
+    }
   }
 
   Widget _pantallaInicio() {
@@ -63,8 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           children: [
             const SizedBox(height: 20),
-
-            // Logo + eslogan
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
@@ -84,10 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-
             const SizedBox(height: 20),
-
-            // Carrusel
             SizedBox(
               height: 180,
               child: PageView.builder(
@@ -107,10 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
             ),
-
             const SizedBox(height: 20),
-
-            // Categorías
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: GridView.count(
@@ -121,26 +116,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 childAspectRatio: 0.9,
                 physics: const NeverScrollableScrollPhysics(),
                 children: const [
-                  _CategoriaBox(
-                    nombre: 'Barberías',
-                    imagen: 'assets/cat_barberias.png',
-                  ),
-                  _CategoriaBox(
-                    nombre: 'Salones',
-                    imagen: 'assets/cat_salones.png',
-                  ),
-                  _CategoriaBox(
-                    nombre: 'Spa',
-                    imagen: 'assets/cat_spa.png',
-                  ),
-                  _CategoriaBox(
-                    nombre: 'Veterinarias',
-                    imagen: 'assets/cat_veterinarias.png',
-                  ),
+                  _CategoriaBox(nombre: 'Barberías', imagen: 'assets/cat_barberias.png'),
+                  _CategoriaBox(nombre: 'Salones', imagen: 'assets/cat_salones.png'),
+                  _CategoriaBox(nombre: 'Spa', imagen: 'assets/cat_spa.png'),
+                  _CategoriaBox(nombre: 'Veterinarias', imagen: 'assets/cat_veterinarias.png'),
                 ],
               ),
             ),
-
             const SizedBox(height: 80),
           ],
         ),
@@ -167,22 +149,10 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: _onItemTapped,
         type: BottomNavigationBarType.fixed,
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            label: 'Inicio',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.storefront),
-            label: 'Tienda',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart_outlined),
-            label: 'Carrito',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            label: 'Perfil',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Inicio'),
+          BottomNavigationBarItem(icon: Icon(Icons.storefront), label: 'Tienda'),
+          BottomNavigationBarItem(icon: Icon(Icons.shopping_cart_outlined), label: 'Carrito'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Perfil'),
         ],
       ),
     );
@@ -193,10 +163,7 @@ class _CategoriaBox extends StatelessWidget {
   final String nombre;
   final String imagen;
 
-  const _CategoriaBox({
-    required this.nombre,
-    required this.imagen,
-  });
+  const _CategoriaBox({required this.nombre, required this.imagen});
 
   @override
   Widget build(BuildContext context) {
@@ -213,10 +180,7 @@ class _CategoriaBox extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
-          nombre,
-          style: const TextStyle(color: Colors.white, fontSize: 14),
-        ),
+        Text(nombre, style: const TextStyle(color: Colors.white, fontSize: 14)),
       ],
     );
   }

@@ -27,23 +27,33 @@ class PerfilTienda extends StatelessWidget {
             return const Center(child: Text('Tienda no encontrada', style: TextStyle(color: Colors.white)));
           }
 
-          final tiendaData = tiendaSnapshot.data!.data() as Map<String, dynamic>;
+          final tiendaData = tiendaSnapshot.data!.data() as Map<String, dynamic>?;
+
+          if (tiendaData == null) {
+            return const Center(child: Text('Error al cargar tienda.', style: TextStyle(color: Colors.white)));
+          }
+
+          final logoUrl = tiendaData['logoUrl'] ?? '';
+          final nombreTienda = tiendaData['nombre'] ?? 'Tienda sin nombre';
+          final categoria = tiendaData['categoria'] ?? 'Sin categoría';
 
           return Column(
             children: [
               const SizedBox(height: 20),
               CircleAvatar(
-                backgroundImage: NetworkImage(tiendaData['logoUrl'] ?? ''),
+                backgroundImage: logoUrl.isNotEmpty
+                    ? NetworkImage(logoUrl)
+                    : const AssetImage('assets/logo_wbershop.png') as ImageProvider,
                 radius: 50,
               ),
               const SizedBox(height: 16),
               Text(
-                tiendaData['nombre'] ?? '',
+                nombreTienda,
                 style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
               Text(
-                tiendaData['categoria'] ?? '',
+                categoria,
                 style: const TextStyle(color: Colors.amber, fontSize: 18),
               ),
               const SizedBox(height: 20),
@@ -77,9 +87,13 @@ class PerfilTienda extends StatelessWidget {
                       itemCount: servicios.length,
                       itemBuilder: (context, index) {
                         final servicio = servicios[index];
-                        final nombre = servicio['nombre'] ?? '';
-                        final descripcion = servicio['descripcion'] ?? '';
-                        final precio = servicio['precio']?.toDouble() ?? 0.0;
+                        final data = servicio.data() as Map<String, dynamic>?;
+
+                        if (data == null) return const SizedBox.shrink();
+
+                        final nombre = data['nombre'] ?? 'Sin nombre';
+                        final descripcion = data['descripcion'] ?? '';
+                        final precio = (data['precio'] is num) ? data['precio'].toDouble() : 0.0;
 
                         return Container(
                           margin: const EdgeInsets.only(bottom: 12),
@@ -88,7 +102,7 @@ class PerfilTienda extends StatelessWidget {
                             color: Colors.grey[900],
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: const Color.fromRGBO(255, 191, 0, 0.3), // Amber con 30% opacidad
+                              color: const Color.fromRGBO(255, 191, 0, 0.3),
                             ),
                           ),
                           child: Column(

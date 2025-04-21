@@ -28,10 +28,17 @@ class CarritoScreen extends StatelessWidget {
           }
 
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(
-              child: Text(
-                'No tienes citas agendadas aún.',
-                style: TextStyle(color: Colors.white70),
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.shopping_cart_outlined, color: Colors.amber, size: 80),
+                  SizedBox(height: 16),
+                  Text(
+                    'Agendar cita - Carrito vacío',
+                    style: TextStyle(color: Colors.white70, fontSize: 18),
+                  ),
+                ],
               ),
             );
           }
@@ -59,7 +66,7 @@ class CarritoScreen extends StatelessWidget {
                   border: Border.all(color: const Color.fromRGBO(255, 191, 0, 0.3)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withAlpha((255 * 0.4).round()), // ✅ corregido
+                      color: const Color.fromRGBO(0, 0, 0, 0.4),
                       offset: const Offset(0, 4),
                       blurRadius: 6,
                     ),
@@ -95,14 +102,8 @@ class CarritoScreen extends StatelessWidget {
                     Text('$fecha a las $hora', style: const TextStyle(color: Colors.white)),
                     const SizedBox(height: 8),
                     Text('Total a pagar:', style: TextStyle(color: Colors.amber[300])),
-                    Text(
-                      '\$${total.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    Text('\$${total.toStringAsFixed(2)}',
+                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
                   ],
                 ),
               );
