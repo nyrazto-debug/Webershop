@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'detalle_tienda_screen.dart'; // 👈 Importa la nueva pantalla
+import 'detalle_tienda_screen.dart';
 
 class TiendasDisponiblesScreen extends StatelessWidget {
   const TiendasDisponiblesScreen({super.key});
@@ -35,7 +35,10 @@ class TiendasDisponiblesScreen extends StatelessWidget {
               final nombre = tienda['nombre'] ?? '';
               final logoUrl = tienda['logoUrl'] ?? '';
               final categoria = tienda['categoria'] ?? 'Sin categoría';
-              final tiendaId = tienda.id; // 👈 importante
+              final tiendaId = tienda.id;
+
+              // 🐛 Debug para verificar el ID que se pasa
+              debugPrint('🟨 Tocando tienda: $nombre con ID: $tiendaId');
 
               return Card(
                 color: Colors.grey[900],
@@ -52,7 +55,7 @@ class TiendasDisponiblesScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => DetalleTiendaScreen(tiendaId: tiendaId),
+                        builder: (_) => DetalleTiendaScreen(tiendaId: tiendaId),
                       ),
                     );
                   },

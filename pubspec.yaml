@@ -18,6 +18,8 @@ dependencies:
   cloud_firestore: ^4.17.0
   intl: ^0.18.1
   google_sign_in: ^6.1.5  # ✅ Agregado para login con Google
+  firebase_storage: ^11.6.4
+  image_picker: ^1.0.4
 
 dev_dependencies:
   flutter_test:
