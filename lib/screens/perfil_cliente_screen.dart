@@ -36,20 +36,23 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
         if (!mounted) return;
 
         if (doc.exists) {
-          setState(() {
-            datosUsuario = doc.data();
-            telefonoController.text = datosUsuario?['telefono'] ?? '';
-            fotoUrl = datosUsuario?['fotoUrl'];
-            cargando = false;
-          });
+          final data = doc.data();
+          if (data != null) {
+            setState(() {
+              datosUsuario = data;
+              telefonoController.text = data['telefono'] ?? '';
+              fotoUrl = data['fotoUrl'];
+              cargando = false;
+            });
+          }
         } else {
-          // Si el documento no existe, cerrar sesión y redirigir
+          // Usuario autenticado pero sin documento: cerrar sesión y redirigir
           await FirebaseAuth.instance.signOut();
           if (!mounted) return;
           Navigator.pushReplacementNamed(context, '/login');
         }
       } else {
-        // Si no hay usuario autenticado, redirigir
+        // No autenticado, redirigir a login
         if (!mounted) return;
         Navigator.pushReplacementNamed(context, '/login');
       }
@@ -66,7 +69,10 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
     final nuevoNumero = telefonoController.text.trim();
 
     if (nuevoNumero.isNotEmpty && user != null) {
-      await FirebaseFirestore.instance.collection('usuarios').doc(user!.uid).update({'telefono': nuevoNumero});
+      await FirebaseFirestore.instance
+          .collection('usuarios')
+          .doc(user!.uid)
+          .update({'telefono': nuevoNumero});
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Número actualizado correctamente')),

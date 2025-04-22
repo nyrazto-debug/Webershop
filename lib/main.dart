@@ -10,8 +10,9 @@ import 'screens/explorar_tiendas_screen.dart';
 import 'screens/citas_tienda.dart';
 import 'screens/carrito_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/recuperar.dart'; // ✅ NUEVO IMPORT
+import 'screens/recuperar.dart';
 import 'screens/registro_screen.dart';
+import 'screens/perfil_cliente_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,18 +36,19 @@ class WbershopApp extends StatelessWidget {
           foregroundColor: Colors.white,
         ),
       ),
-      initialRoute: '/',
+      // Esta es ahora SIEMPRE la pantalla principal
+      home: const HomeScreen(),
       routes: {
-        '/': (context) => const HomeScreen(),
         '/seleccion-rol': (context) => const SeleccionRolScreen(),
         '/registro-cliente': (context) => const RegistroClienteScreen(),
         '/registro-tienda': (context) => const RegistroTiendaScreen(),
         '/perfil-tienda': (context) => const PerfilTiendaScreen(),
+        '/perfil-cliente': (context) => const PerfilClienteScreen(),
         '/explorar-tiendas': (context) => const ExplorarTiendasScreen(),
         '/citas-tienda': (context) => const CitasTienda(),
         '/carrito': (context) => const CarritoScreen(),
         '/login': (context) => const LoginScreen(),
-        '/recuperar': (context) => const RecuperarPasswordScreen(), // ✅ NUEVA RUTA AGREGADA
+        '/recuperar': (context) => const RecuperarPasswordScreen(),
         '/registro': (context) => const RegistroScreen(),
       },
     );

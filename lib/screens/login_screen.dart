@@ -31,7 +31,8 @@ class LoginScreen extends StatelessWidget {
         final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
         if (googleUser == null) return;
 
-        final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+        final GoogleSignInAuthentication googleAuth =
+            await googleUser.authentication;
 
         final credential = GoogleAuthProvider.credential(
           accessToken: googleAuth.accessToken,
@@ -51,6 +52,16 @@ class LoginScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.amber),
+          onPressed: () {
+            Navigator.pushReplacementNamed(context, '/');
+          },
+        ),
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -58,7 +69,7 @@ class LoginScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const SizedBox(height: 40),
+                const SizedBox(height: 20),
                 const CircleAvatar(
                   backgroundImage: AssetImage('assets/logo_wbershop.png'),
                   radius: 50,
@@ -151,7 +162,7 @@ class LoginScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // Apple (solo visual, funcionalidad no implementada)
+                // Apple
                 SizedBox(
                   width: double.infinity,
                   height: 48,
