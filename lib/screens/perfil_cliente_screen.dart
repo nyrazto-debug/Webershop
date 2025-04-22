@@ -43,17 +43,15 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
             cargando = false;
           });
         } else {
-          debugPrint('⚠️ El documento del usuario no existe en la colección "usuarios".');
-          setState(() {
-            cargando = false;
-          });
+          // Si el documento no existe, cerrar sesión y redirigir
+          await FirebaseAuth.instance.signOut();
+          if (!mounted) return;
+          Navigator.pushReplacementNamed(context, '/login');
         }
       } else {
-        debugPrint('⚠️ No hay usuario autenticado.');
+        // Si no hay usuario autenticado, redirigir
         if (!mounted) return;
-        setState(() {
-          cargando = false;
-        });
+        Navigator.pushReplacementNamed(context, '/login');
       }
     } catch (e) {
       debugPrint('❌ Error en verificarUsuario(): $e');
@@ -105,15 +103,6 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
       return const Scaffold(
         backgroundColor: Colors.black,
         body: Center(child: CircularProgressIndicator(color: Colors.amber)),
-      );
-    }
-
-    if (user == null) {
-      return const Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(
-          child: Text('Inicia sesión para ver tu perfil', style: TextStyle(color: Colors.white)),
-        ),
       );
     }
 
