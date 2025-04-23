@@ -1,3 +1,4 @@
+// ... tus imports
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -8,6 +9,7 @@ import 'dart:io';
 import 'package:wbershop/screens/agregar_servicio_empleado.dart';
 import 'package:wbershop/screens/ver_servicios_empleado.dart';
 import 'package:wbershop/screens/configurar_horario_empleado.dart';
+import 'package:wbershop/screens/configurar_horario_screen.dart'; // 👈 Asegúrate de tener esta pantalla
 
 class GestionTiendaScreen extends StatefulWidget {
   const GestionTiendaScreen({super.key});
@@ -152,6 +154,25 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
               child: Text(
                 nombreTienda ?? '',
                 style: const TextStyle(color: Colors.white, fontSize: 20),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // 👉 Botón de Configurar horario de la tienda
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ConfigurarHorarioScreen()),
+                );
+              },
+              icon: const Icon(Icons.access_time),
+              label: const Text('Configurar horario de tienda'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.amber,
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
             ),
             const SizedBox(height: 30),
