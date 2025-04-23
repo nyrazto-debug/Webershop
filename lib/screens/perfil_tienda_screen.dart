@@ -84,9 +84,17 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
 
     final nombre = tiendaData?['nombre'] ?? 'Mi tienda';
     final correo = tiendaData?['correo'] ?? '';
-    final horario = tiendaData?['horario'];
-    final horaInicio = horario?['inicio'] ?? '00:00';
-    final horaFin = horario?['fin'] ?? '00:00';
+    final horario = tiendaData?['horario'] as Map<String, dynamic>?;
+
+    final dias = [
+      'Lunes',
+      'Martes',
+      'Miércoles',
+      'Jueves',
+      'Viernes',
+      'Sábado',
+      'Domingo',
+    ];
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -136,7 +144,29 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
 
             const Text('Horario de atención', style: TextStyle(color: Colors.amber, fontSize: 18)),
             const SizedBox(height: 8),
-            Text('$horaInicio - $horaFin', style: const TextStyle(color: Colors.white)),
+            if (horario != null)
+              ...dias.map((dia) {
+                final datosDia = horario[dia];
+                if (datosDia != null && datosDia['inicio'] != null && datosDia['fin'] != null) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      '$dia: ${datosDia['inicio']} - ${datosDia['fin']}',
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  );
+                } else {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      '$dia: No disponible',
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                  );
+                }
+              }).toList()
+            else
+              const Text('Horario no configurado', style: TextStyle(color: Colors.white70)),
             const SizedBox(height: 24),
 
             ElevatedButton(

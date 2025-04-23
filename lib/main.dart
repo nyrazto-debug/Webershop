@@ -6,7 +6,7 @@ import 'screens/seleccion_rol_screen.dart';
 import 'screens/registro_cliente_screen.dart';
 import 'screens/registro_tienda_screen.dart';
 import 'screens/perfil_tienda_screen.dart';
-import 'screens/explorar_tiendas_screen.dart'; // 👈 asegúrate que este archivo existe y contiene la clase con ese mismo nombre
+import 'screens/pantalla_categorias_tienda.dart'; // ✅ Ruta actualizada correctamente
 import 'screens/citas_tienda.dart';
 import 'screens/carrito_screen.dart';
 import 'screens/login_screen.dart';
@@ -45,7 +45,7 @@ class WbershopApp extends StatelessWidget {
         '/registro-tienda': (context) => const RegistroTiendaScreen(),
         '/perfil-tienda': (context) => const PerfilTiendaScreen(),
         '/perfil-cliente': (context) => const PerfilClienteScreen(),
-        '/explorar-tiendas': (context) => const ExplorarTiendasScreen(), // ✅ CLASE CORRECTA
+        '/explorar-tiendas': (context) => const PantallaCategoriasTienda(), // ✅ Ya apunta a la correcta
         '/citas-tienda': (context) => const CitasTienda(),
         '/carrito': (context) => CarritoScreen(),
         '/login': (context) => const LoginScreen(),

@@ -1,4 +1,3 @@
-// ... tus imports
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -86,40 +85,75 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
 
   Future<void> agregarEmpleado() async {
     final nombreController = TextEditingController();
+    XFile? imagen;
+
     await showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: const Text('Agregar empleado', style: TextStyle(color: Colors.white)),
-        content: TextField(
-          controller: nombreController,
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
-            hintText: 'Nombre del empleado',
-            hintStyle: TextStyle(color: Colors.white54),
+      builder: (_) => StatefulBuilder(
+        builder: (context, setStateDialog) => AlertDialog(
+          backgroundColor: Colors.grey[900],
+          title: const Text('Agregar empleado', style: TextStyle(color: Colors.white)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GestureDetector(
+                onTap: () async {
+                  final picker = ImagePicker();
+                  final pickedImage = await picker.pickImage(source: ImageSource.gallery);
+                  if (pickedImage != null) {
+                    setStateDialog(() => imagen = pickedImage);
+                  }
+                },
+                child: CircleAvatar(
+                  radius: 30,
+                  backgroundColor: Colors.amber,
+                  backgroundImage: imagen != null ? FileImage(File(imagen!.path)) : null,
+                  child: imagen == null ? const Icon(Icons.person, size: 30, color: Colors.black) : null,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: nombreController,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  hintText: 'Nombre del empleado',
+                  hintStyle: TextStyle(color: Colors.white54),
+                ),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          TextButton(
-            child: const Text('Cancelar', style: TextStyle(color: Colors.white54)),
-            onPressed: () => Navigator.pop(context),
-          ),
-          TextButton(
-            child: const Text('Guardar', style: TextStyle(color: Colors.amber)),
-            onPressed: () async {
-              final nombre = nombreController.text.trim();
-              if (nombre.isNotEmpty) {
-                await FirebaseFirestore.instance
+          actions: [
+            TextButton(
+              child: const Text('Cancelar', style: TextStyle(color: Colors.white54)),
+              onPressed: () => Navigator.pop(context),
+            ),
+            TextButton(
+              child: const Text('Guardar', style: TextStyle(color: Colors.amber)),
+              onPressed: () async {
+                final nombre = nombreController.text.trim();
+                if (nombre.isEmpty) return;
+
+                final empleadoRef = await FirebaseFirestore.instance
                     .collection('tiendas')
                     .doc(uid)
                     .collection('empleados')
                     .add({'nombre': nombre});
+
+                if (imagen != null) {
+                  final ref = FirebaseStorage.instance
+                      .ref()
+                      .child('empleados_fotos/${empleadoRef.id}.jpg');
+                  await ref.putFile(File(imagen!.path));
+                  final fotoUrl = await ref.getDownloadURL();
+                  await empleadoRef.update({'fotoUrl': fotoUrl});
+                }
+
                 await cargarEmpleados();
-              }
-              Navigator.pop(context);
-            },
-          ),
-        ],
+                Navigator.pop(context);
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -267,6 +301,9 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
               Card(
                 color: Colors.grey[850],
                 child: ListTile(
+                  leading: empleado['fotoUrl'] != null
+                      ? CircleAvatar(backgroundImage: NetworkImage(empleado['fotoUrl']))
+                      : const CircleAvatar(child: Icon(Icons.person)),
                   title: Text(
                     empleado['nombre'] ?? '',
                     style: const TextStyle(color: Colors.white),
