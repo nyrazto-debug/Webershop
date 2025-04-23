@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'package:wbershop/screens/carrito_screen.dart';
 import 'package:wbershop/screens/explorar_tiendas_screen.dart';
 import 'package:wbershop/screens/home_screen.dart';
 import 'package:wbershop/screens/perfil_cliente_screen.dart';
+import 'package:wbershop/screens/perfil_tienda_screen.dart';
 
 class BottomNavBar extends StatefulWidget {
   final int currentIndex;
@@ -22,35 +26,52 @@ class _BottomNavBarState extends State<BottomNavBar> {
     _selectedIndex = widget.currentIndex;
   }
 
-  void _onItemTapped(int index) {
+  void _onItemTapped(int index) async {
     setState(() {
       _selectedIndex = index;
     });
 
     switch (index) {
       case 0:
+        if (!mounted) return;
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => const HomeScreen()),
         );
         break;
       case 1:
+        if (!mounted) return;
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => const ExplorarTiendasScreen()),
         );
         break;
       case 2:
+        if (!mounted) return;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const CarritoScreen()),
+          MaterialPageRoute(builder: (context) => CarritoScreen()), // ← corregido (sin const)
         );
         break;
       case 3:
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const PerfilClienteScreen()),
-        );
+        final uid = FirebaseAuth.instance.currentUser?.uid;
+        if (uid == null) return;
+
+        final tiendaDoc = await FirebaseFirestore.instance.collection('tiendas').doc(uid).get();
+
+        if (!mounted) return;
+
+        if (tiendaDoc.exists) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const PerfilTiendaScreen()),
+          );
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const PerfilClienteScreen()),
+          );
+        }
         break;
     }
   }

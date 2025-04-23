@@ -17,7 +17,10 @@ class LoginScreen extends StatelessWidget {
           password: passwordController.text.trim(),
         );
         if (!context.mounted) return;
-        Navigator.pushReplacementNamed(context, '/');
+
+        Future.microtask(() {
+          Navigator.pushReplacementNamed(context, '/');
+        });
       } catch (e) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -31,8 +34,7 @@ class LoginScreen extends StatelessWidget {
         final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
         if (googleUser == null) return;
 
-        final GoogleSignInAuthentication googleAuth =
-            await googleUser.authentication;
+        final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
 
         final credential = GoogleAuthProvider.credential(
           accessToken: googleAuth.accessToken,
@@ -41,7 +43,10 @@ class LoginScreen extends StatelessWidget {
 
         await FirebaseAuth.instance.signInWithCredential(credential);
         if (!context.mounted) return;
-        Navigator.pushReplacementNamed(context, '/');
+
+        Future.microtask(() {
+          Navigator.pushReplacementNamed(context, '/');
+        });
       } catch (e) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -76,7 +81,6 @@ class LoginScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 30),
 
-                // Email
                 TextField(
                   controller: emailController,
                   decoration: InputDecoration(
@@ -93,7 +97,6 @@ class LoginScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // Contraseña
                 TextField(
                   controller: passwordController,
                   obscureText: true,
@@ -112,7 +115,6 @@ class LoginScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
 
-                // Botón iniciar sesión
                 SizedBox(
                   width: double.infinity,
                   height: 48,
@@ -130,7 +132,6 @@ class LoginScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // Divider
                 Row(
                   children: const [
                     Expanded(child: Divider(color: Colors.white24)),
@@ -143,7 +144,6 @@ class LoginScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // Google
                 SizedBox(
                   width: double.infinity,
                   height: 48,
@@ -162,7 +162,6 @@ class LoginScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // Apple
                 SizedBox(
                   width: double.infinity,
                   height: 48,

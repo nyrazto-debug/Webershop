@@ -36,7 +36,6 @@ class WbershopApp extends StatelessWidget {
           foregroundColor: Colors.white,
         ),
       ),
-      // Esta es ahora SIEMPRE la pantalla principal
       home: const HomeScreen(),
       routes: {
         '/seleccion-rol': (context) => const SeleccionRolScreen(),
@@ -46,7 +45,7 @@ class WbershopApp extends StatelessWidget {
         '/perfil-cliente': (context) => const PerfilClienteScreen(),
         '/explorar-tiendas': (context) => const ExplorarTiendasScreen(),
         '/citas-tienda': (context) => const CitasTienda(),
-        '/carrito': (context) => const CarritoScreen(),
+        '/carrito': (context) => CarritoScreen(), // ← CORREGIDO: sin const
         '/login': (context) => const LoginScreen(),
         '/recuperar': (context) => const RecuperarPasswordScreen(),
         '/registro': (context) => const RegistroScreen(),
