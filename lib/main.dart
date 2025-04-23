@@ -11,10 +11,9 @@ import 'screens/citas_tienda.dart';
 import 'screens/carrito_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/recuperar.dart';
-import 'screens/registro_screen.dart';
 import 'screens/perfil_cliente_screen.dart';
 import 'screens/citas_cliente_screen.dart';
-import 'screens/gestion_tienda.dart'; // ✅ corregido aquí
+import 'screens/gestion_tienda.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -50,9 +49,8 @@ class WbershopApp extends StatelessWidget {
         '/carrito': (context) => CarritoScreen(),
         '/login': (context) => const LoginScreen(),
         '/recuperar': (context) => const RecuperarPasswordScreen(),
-        '/registro': (context) => const RegistroScreen(),
         '/citas-cliente': (context) => const CitasClienteScreen(),
-        '/gestion-tienda': (context) => const GestionTiendaScreen(), // ✅ funciona bien ahora
+        '/gestion-tienda': (context) => const GestionTiendaScreen(),
       },
     );
   }
