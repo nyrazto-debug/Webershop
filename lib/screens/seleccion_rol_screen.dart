@@ -66,7 +66,7 @@ class SeleccionRolScreen extends StatelessWidget {
                     ),
                     elevation: 5,
                   ),
-                  onPressed: () => Navigator.pushNamed(context, '/registro'),
+                  onPressed: () => Navigator.pushNamed(context, '/registro-tienda'),
                   child: const Text('Como Tienda'),
                 ),
               ),
