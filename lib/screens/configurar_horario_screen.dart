@@ -14,6 +14,7 @@ class _ConfigurarHorarioScreenState extends State<ConfigurarHorarioScreen> {
 
   final Map<String, TimeOfDay?> horasInicio = {};
   final Map<String, TimeOfDay?> horasFin = {};
+  bool cargando = true;
 
   final dias = [
     'Lunes',
@@ -38,13 +39,19 @@ class _ConfigurarHorarioScreenState extends State<ConfigurarHorarioScreen> {
       for (var dia in dias) {
         if (data[dia] != null) {
           final h = data[dia];
-          setState(() {
-            horasInicio[dia] = _parseTime(h['inicio']);
-            horasFin[dia] = _parseTime(h['fin']);
-          });
+          horasInicio[dia] = _parseTime(h['inicio']);
+          horasFin[dia] = _parseTime(h['fin']);
         }
       }
     }
+
+    // Si no tiene horario, se inicializa con horarios por defecto
+    for (var dia in dias) {
+      horasInicio.putIfAbsent(dia, () => const TimeOfDay(hour: 9, minute: 0));
+      horasFin.putIfAbsent(dia, () => const TimeOfDay(hour: 17, minute: 0));
+    }
+
+    setState(() => cargando = false);
   }
 
   TimeOfDay _parseTime(String time) {
@@ -53,7 +60,7 @@ class _ConfigurarHorarioScreenState extends State<ConfigurarHorarioScreen> {
   }
 
   Future<void> seleccionarHora(String dia, bool esInicio) async {
-    final horaActual = esInicio ? horasInicio[dia] ?? TimeOfDay(hour: 9, minute: 0) : horasFin[dia] ?? TimeOfDay(hour: 17, minute: 0);
+    final horaActual = esInicio ? horasInicio[dia]! : horasFin[dia]!;
 
     final nuevaHora = await showTimePicker(
       context: context,
@@ -98,6 +105,13 @@ class _ConfigurarHorarioScreenState extends State<ConfigurarHorarioScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (cargando) {
+      return const Scaffold(
+        backgroundColor: Colors.black,
+        body: Center(child: CircularProgressIndicator(color: Colors.amber)),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -120,9 +134,7 @@ class _ConfigurarHorarioScreenState extends State<ConfigurarHorarioScreen> {
                     child: TextButton(
                       onPressed: () => seleccionarHora(dia, true),
                       child: Text(
-                        horasInicio[dia] != null
-                            ? horasInicio[dia]!.format(context)
-                            : 'Apertura',
+                        horasInicio[dia]!.format(context),
                         style: const TextStyle(color: Colors.white),
                       ),
                     ),
@@ -132,9 +144,7 @@ class _ConfigurarHorarioScreenState extends State<ConfigurarHorarioScreen> {
                     child: TextButton(
                       onPressed: () => seleccionarHora(dia, false),
                       child: Text(
-                        horasFin[dia] != null
-                            ? horasFin[dia]!.format(context)
-                            : 'Cierre',
+                        horasFin[dia]!.format(context),
                         style: const TextStyle(color: Colors.white),
                       ),
                     ),

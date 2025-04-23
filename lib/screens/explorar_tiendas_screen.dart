@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'detalle_tienda_screen.dart';
 
 class ExplorarTiendasScreen extends StatelessWidget {
   const ExplorarTiendasScreen({super.key});
@@ -27,7 +28,10 @@ class ExplorarTiendasScreen extends StatelessWidget {
           }
 
           final tiendas = snapshot.data!.docs
-              .map((doc) => doc.data() as Map<String, dynamic>)
+              .map((doc) => {
+                    'id': doc.id,
+                    ...doc.data() as Map<String, dynamic>,
+                  })
               .where((tienda) => tienda.containsKey('categoria'))
               .toList();
 
@@ -63,8 +67,11 @@ class ExplorarTiendasScreen extends StatelessWidget {
                         subtitle: Text(tienda['direccion'] ?? '', style: const TextStyle(color: Colors.white70)),
                         trailing: const Icon(Icons.arrow_forward_ios, color: Colors.amber),
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Seleccionaste: ${tienda['nombre']}')),
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => DetalleTiendaScreen(tiendaId: tienda['id']),
+                            ),
                           );
                         },
                       ),

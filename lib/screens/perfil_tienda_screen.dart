@@ -1,6 +1,9 @@
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 class PerfilTiendaScreen extends StatefulWidget {
   const PerfilTiendaScreen({super.key});
@@ -13,6 +16,7 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
   Map<String, dynamic>? tiendaData;
   User? user;
   bool cargando = true;
+  String? logoUrl;
 
   @override
   void initState() {
@@ -32,10 +36,10 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
       if (doc.exists) {
         setState(() {
           tiendaData = doc.data();
+          logoUrl = tiendaData?['logoUrl'];
           cargando = false;
         });
       } else {
-        // No se encontró la tienda, redirigir o cerrar sesión
         await FirebaseAuth.instance.signOut();
         Navigator.pushReplacementNamed(context, '/login');
       }
@@ -46,6 +50,21 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
         cargando = false;
       });
     }
+  }
+
+  Future<void> subirLogo() async {
+    final picker = ImagePicker();
+    final imagen = await picker.pickImage(source: ImageSource.gallery);
+    if (imagen == null || user == null) return;
+
+    final ref = FirebaseStorage.instance.ref().child('logos_tienda/${user!.uid}.jpg');
+    await ref.putFile(File(imagen.path));
+    final url = await ref.getDownloadURL();
+
+    await FirebaseFirestore.instance.collection('tiendas').doc(user!.uid).update({'logoUrl': url});
+    setState(() {
+      logoUrl = url;
+    });
   }
 
   Future<void> cerrarSesion() async {
@@ -87,10 +106,18 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
         child: ListView(
           children: [
             const SizedBox(height: 16),
-            const CircleAvatar(
-              radius: 50,
-              backgroundColor: Colors.amber,
-              child: Icon(Icons.storefront, size: 50, color: Colors.black),
+            Center(
+              child: GestureDetector(
+                onTap: subirLogo,
+                child: CircleAvatar(
+                  radius: 50,
+                  backgroundColor: Colors.amber,
+                  backgroundImage: logoUrl != null ? NetworkImage(logoUrl!) : null,
+                  child: logoUrl == null
+                      ? const Icon(Icons.storefront, size: 50, color: Colors.black)
+                      : null,
+                ),
+              ),
             ),
             const SizedBox(height: 20),
             Center(

@@ -50,7 +50,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
         if (!mounted) return;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => CarritoScreen()), // ← corregido (sin const)
+          MaterialPageRoute(builder: (context) => CarritoScreen()),
         );
         break;
       case 3:

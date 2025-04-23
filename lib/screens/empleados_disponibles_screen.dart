@@ -46,12 +46,28 @@ class EmpleadosDisponiblesScreen extends StatelessWidget {
             itemCount: empleados.length,
             itemBuilder: (context, index) {
               final empleado = empleados[index];
+              final nombre = empleado['nombre'] ?? '';
+              final double rating = empleado['rating'] != null ? empleado['rating'].toDouble() : 0.0;
+
               return Card(
                 color: Colors.grey[900],
                 child: ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Colors.amber,
+                    child: Icon(Icons.person, color: Colors.black),
+                  ),
                   title: Text(
-                    empleado['nombre'] ?? '',
+                    nombre,
                     style: const TextStyle(color: Colors.white),
+                  ),
+                  subtitle: Row(
+                    children: List.generate(5, (i) {
+                      return Icon(
+                        i < rating ? Icons.star : Icons.star_border,
+                        color: Colors.amber,
+                        size: 18,
+                      );
+                    }),
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios, color: Colors.amber),
                   onTap: () {
@@ -61,7 +77,7 @@ class EmpleadosDisponiblesScreen extends StatelessWidget {
                         builder: (context) => ServiciosEmpleadoScreen(
                           tiendaId: tiendaId,
                           empleadoId: empleado.id,
-                          nombreEmpleado: empleado['nombre'] ?? '',
+                          nombreEmpleado: nombre,
                         ),
                       ),
                     );
@@ -75,4 +91,3 @@ class EmpleadosDisponiblesScreen extends StatelessWidget {
     );
   }
 }
-

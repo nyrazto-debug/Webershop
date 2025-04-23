@@ -9,7 +9,7 @@ import 'dart:io';
 import 'package:wbershop/screens/agregar_servicio_empleado.dart';
 import 'package:wbershop/screens/ver_servicios_empleado.dart';
 import 'package:wbershop/screens/configurar_horario_empleado.dart';
-import 'package:wbershop/screens/configurar_horario_screen.dart'; // 👈 Asegúrate de tener esta pantalla
+import 'package:wbershop/screens/configurar_horario_screen.dart';
 
 class GestionTiendaScreen extends StatefulWidget {
   const GestionTiendaScreen({super.key});
@@ -21,14 +21,18 @@ class GestionTiendaScreen extends StatefulWidget {
 class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
   String? logoUrl;
   String? nombreTienda;
-  String uid = FirebaseAuth.instance.currentUser!.uid;
+  String? categoriaSeleccionada;
+  final uid = FirebaseAuth.instance.currentUser!.uid;
+  List<String> categorias = [];
   List<Map<String, dynamic>> empleados = [];
+  final TextEditingController nuevaCategoriaController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     cargarDatosTienda();
     cargarEmpleados();
+    cargarCategorias();
   }
 
   Future<void> cargarDatosTienda() async {
@@ -37,6 +41,7 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
       setState(() {
         logoUrl = doc['logoUrl'];
         nombreTienda = doc['nombre'];
+        categoriaSeleccionada = doc['categoria'];
       });
     }
   }
@@ -55,6 +60,28 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
         return data;
       }).toList();
     });
+  }
+
+  Future<void> cargarCategorias() async {
+    final snapshot = await FirebaseFirestore.instance.collection('categorias').get();
+    setState(() {
+      categorias = snapshot.docs.map((doc) => doc['nombre'].toString()).toList();
+    });
+  }
+
+  Future<void> guardarCategoria() async {
+    if (categoriaSeleccionada == 'Nueva categoría') {
+      final nueva = nuevaCategoriaController.text.trim();
+      if (nueva.isEmpty) return;
+      await FirebaseFirestore.instance.collection('categorias').add({'nombre': nueva});
+      await FirebaseFirestore.instance.collection('tiendas').doc(uid).update({'categoria': nueva});
+      setState(() {
+        categoriaSeleccionada = nueva;
+        categorias.add(nueva);
+      });
+    } else {
+      await FirebaseFirestore.instance.collection('tiendas').doc(uid).update({'categoria': categoriaSeleccionada});
+    }
   }
 
   Future<void> agregarEmpleado() async {
@@ -158,7 +185,54 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
             ),
             const SizedBox(height: 20),
 
-            // 👉 Botón de Configurar horario de la tienda
+            DropdownButtonFormField<String>(
+              value: categoriaSeleccionada,
+              dropdownColor: Colors.grey[900],
+              decoration: InputDecoration(
+                labelText: 'Categoría',
+                labelStyle: const TextStyle(color: Colors.amber),
+                filled: true,
+                fillColor: Colors.grey[850],
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              style: const TextStyle(color: Colors.white),
+              items: [
+                ...categorias.map((cat) => DropdownMenuItem(value: cat, child: Text(cat))),
+                const DropdownMenuItem(value: 'Nueva categoría', child: Text('Nueva categoría')),
+              ],
+              onChanged: (value) {
+                setState(() {
+                  categoriaSeleccionada = value;
+                });
+              },
+              onSaved: (_) => guardarCategoria(),
+            ),
+            if (categoriaSeleccionada == 'Nueva categoría')
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: TextField(
+                  controller: nuevaCategoriaController,
+                  decoration: InputDecoration(
+                    hintText: 'Ingresa nueva categoría',
+                    hintStyle: const TextStyle(color: Colors.white54),
+                    filled: true,
+                    fillColor: Colors.grey[850],
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: guardarCategoria,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.amber,
+                foregroundColor: Colors.black,
+              ),
+              child: const Text('Guardar categoría'),
+            ),
+
+            const SizedBox(height: 20),
             ElevatedButton.icon(
               onPressed: () {
                 Navigator.push(
