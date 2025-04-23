@@ -13,7 +13,8 @@ import 'screens/login_screen.dart';
 import 'screens/recuperar.dart';
 import 'screens/registro_screen.dart';
 import 'screens/perfil_cliente_screen.dart';
-import 'screens/citas_cliente_screen.dart'; // ✅ nueva importación
+import 'screens/citas_cliente_screen.dart';
+import 'screens/gestion_tienda.dart'; // ✅ corregido aquí
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,11 +47,12 @@ class WbershopApp extends StatelessWidget {
         '/perfil-cliente': (context) => const PerfilClienteScreen(),
         '/explorar-tiendas': (context) => const ExplorarTiendasScreen(),
         '/citas-tienda': (context) => const CitasTienda(),
-        '/carrito': (context) => CarritoScreen(), // ← sin const porque usa parámetros
+        '/carrito': (context) => CarritoScreen(),
         '/login': (context) => const LoginScreen(),
         '/recuperar': (context) => const RecuperarPasswordScreen(),
         '/registro': (context) => const RegistroScreen(),
-        '/citas-cliente': (context) => const CitasClienteScreen(), // ✅ nueva ruta
+        '/citas-cliente': (context) => const CitasClienteScreen(),
+        '/gestion-tienda': (context) => const GestionTiendaScreen(), // ✅ funciona bien ahora
       },
     );
   }

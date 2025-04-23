@@ -14,20 +14,29 @@ class _RegistroTiendaScreenState extends State<RegistroTiendaScreen> {
   final TextEditingController correoController = TextEditingController();
   final TextEditingController contrasenaController = TextEditingController();
   final TextEditingController confirmarContrasenaController = TextEditingController();
-  final TextEditingController categoriaController = TextEditingController();
+  final TextEditingController direccionController = TextEditingController();
+  String? categoriaSeleccionada;
 
   bool cargando = false;
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  final List<String> categorias = [
+    'Barbería',
+    'Salón de belleza',
+    'Veterinaria',
+    'Casa tatuadora',
+    'Clínica',
+  ];
 
   void registrarTienda() async {
     final nombre = nombreController.text.trim();
     final correo = correoController.text.trim();
     final contrasena = contrasenaController.text.trim();
     final confirmar = confirmarContrasenaController.text.trim();
-    final categoria = categoriaController.text.trim();
+    final direccion = direccionController.text.trim();
 
-    if (nombre.isEmpty || correo.isEmpty || contrasena.isEmpty || confirmar.isEmpty || categoria.isEmpty) {
+    if (nombre.isEmpty || correo.isEmpty || contrasena.isEmpty || confirmar.isEmpty || direccion.isEmpty || categoriaSeleccionada == null) {
       mostrarMensaje('Todos los campos son obligatorios');
       return;
     }
@@ -48,7 +57,8 @@ class _RegistroTiendaScreenState extends State<RegistroTiendaScreen> {
       await _firestore.collection('tiendas').doc(credenciales.user!.uid).set({
         'nombre': nombre,
         'correo': correo,
-        'categoria': categoria,
+        'direccion': direccion,
+        'categoria': categoriaSeleccionada,
         'uid': credenciales.user!.uid,
         'tipo': 'tienda',
         'logoUrl': '',
@@ -92,7 +102,27 @@ class _RegistroTiendaScreenState extends State<RegistroTiendaScreen> {
             const SizedBox(height: 12),
             campoTexto(controller: correoController, label: 'Correo electrónico'),
             const SizedBox(height: 12),
-            campoTexto(controller: categoriaController, label: 'Categoría (Ej: Barberías)'),
+            campoTexto(controller: direccionController, label: 'Dirección de la tienda'),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: categoriaSeleccionada,
+              items: categorias.map((categoria) {
+                return DropdownMenuItem(
+                  value: categoria,
+                  child: Text(categoria),
+                );
+              }).toList(),
+              onChanged: (valor) => setState(() => categoriaSeleccionada = valor),
+              dropdownColor: Colors.grey[900],
+              decoration: InputDecoration(
+                labelText: 'Categoría',
+                labelStyle: const TextStyle(color: Colors.white),
+                filled: true,
+                fillColor: Colors.grey[900],
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              style: const TextStyle(color: Colors.white),
+            ),
             const SizedBox(height: 12),
             campoTexto(controller: contrasenaController, label: 'Contraseña', ocultar: true),
             const SizedBox(height: 12),

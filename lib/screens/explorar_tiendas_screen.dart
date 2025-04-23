@@ -26,30 +26,53 @@ class ExplorarTiendasScreen extends StatelessWidget {
             );
           }
 
-          final tiendas = snapshot.data!.docs;
+          final tiendas = snapshot.data!.docs
+              .map((doc) => doc.data() as Map<String, dynamic>)
+              .where((tienda) => tienda.containsKey('categoria'))
+              .toList();
 
-          return ListView.builder(
-            itemCount: tiendas.length,
-            itemBuilder: (context, index) {
-              final tienda = tiendas[index].data() as Map<String, dynamic>;
+          final categorias = <String, List<Map<String, dynamic>>>{};
 
-              return Card(
-                color: Colors.grey[900],
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                child: ListTile(
-                  title: Text(tienda['nombre'], style: const TextStyle(color: Colors.white)),
-                  subtitle: Text(tienda['correo'], style: const TextStyle(color: Colors.white70)),
-                  trailing: const Icon(Icons.arrow_forward_ios, color: Colors.amber),
-                  onTap: () {
-                    // Aquí puedes navegar al perfil de la tienda si se implementa
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Seleccionaste: ${tienda['nombre']}')),
+          for (var tienda in tiendas) {
+            final categoria = tienda['categoria'] ?? 'Otros';
+            categorias.putIfAbsent(categoria, () => []).add(tienda);
+          }
+
+          return ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            children: categorias.entries.map((entry) {
+              final categoria = entry.key;
+              final tiendasPorCategoria = entry.value;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 10),
+                  Text(
+                    categoria,
+                    style: const TextStyle(color: Colors.amber, fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  ...tiendasPorCategoria.map((tienda) {
+                    return Card(
+                      color: Colors.grey[900],
+                      margin: const EdgeInsets.symmetric(vertical: 6),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      child: ListTile(
+                        title: Text(tienda['nombre'], style: const TextStyle(color: Colors.white)),
+                        subtitle: Text(tienda['direccion'] ?? '', style: const TextStyle(color: Colors.white70)),
+                        trailing: const Icon(Icons.arrow_forward_ios, color: Colors.amber),
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Seleccionaste: ${tienda['nombre']}')),
+                          );
+                        },
+                      ),
                     );
-                  },
-                ),
+                  }),
+                ],
               );
-            },
+            }).toList(),
           );
         },
       ),

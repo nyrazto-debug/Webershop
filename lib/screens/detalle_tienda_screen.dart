@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'empleados_disponibles_screen.dart';
 import 'servicios_tienda_screen.dart';
 
 class DetalleTiendaScreen extends StatelessWidget {
@@ -45,7 +46,7 @@ class DetalleTiendaScreen extends StatelessWidget {
           appBar: AppBar(
             backgroundColor: Colors.orange[700],
             foregroundColor: Colors.black,
-            title: Text(nombre), // 👈 ahora siempre muestra el nombre real de la tienda
+            title: Text(nombre),
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -108,7 +109,15 @@ class DetalleTiendaScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: () {
-                    // Enlazar agendar cita
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => EmpleadosDisponiblesScreen(
+                          tiendaId: tiendaId,
+                          nombreTienda: nombre,
+                        ),
+                      ),
+                    );
                   },
                   icon: const Icon(Icons.calendar_month),
                   label: const Text('Agendar cita'),
