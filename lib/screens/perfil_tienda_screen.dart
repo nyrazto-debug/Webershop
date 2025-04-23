@@ -11,7 +11,8 @@ class PerfilTiendaScreen extends StatefulWidget {
 
 class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
   Map<String, dynamic>? tiendaData;
-  final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+  User? user;
+  bool cargando = true;
 
   @override
   void initState() {
@@ -21,71 +22,111 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
 
   Future<void> obtenerDatosTienda() async {
     try {
-      final doc = await FirebaseFirestore.instance.collection('tiendas').doc(uid).get();
+      user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+
+      final doc = await FirebaseFirestore.instance.collection('tiendas').doc(user!.uid).get();
+
+      if (!mounted) return;
+
       if (doc.exists) {
         setState(() {
           tiendaData = doc.data();
+          cargando = false;
         });
+      } else {
+        // No se encontró la tienda, redirigir o cerrar sesión
+        await FirebaseAuth.instance.signOut();
+        Navigator.pushReplacementNamed(context, '/login');
       }
     } catch (e) {
-      debugPrint('Error al obtener tienda: $e');
+      debugPrint('❌ Error al obtener tienda: $e');
+      if (!mounted) return;
+      setState(() {
+        cargando = false;
+      });
     }
+  }
+
+  Future<void> cerrarSesion() async {
+    await FirebaseAuth.instance.signOut();
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, '/login');
   }
 
   @override
   Widget build(BuildContext context) {
+    if (cargando) {
+      return const Scaffold(
+        backgroundColor: Colors.black,
+        body: Center(child: CircularProgressIndicator(color: Colors.amber)),
+      );
+    }
+
+    final nombre = tiendaData?['nombre'] ?? 'Mi tienda';
+    final correo = tiendaData?['correo'] ?? '';
+    final horario = tiendaData?['horario'];
+    final horaInicio = horario?['inicio'] ?? '00:00';
+    final horaFin = horario?['fin'] ?? '00:00';
+
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('Mi tienda'),
-        backgroundColor: Colors.amber[700],
-        foregroundColor: Colors.black,
+        title: const Text('Perfil de la tienda'),
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.amber,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: cerrarSesion,
+          ),
+        ],
       ),
-      body: tiendaData == null
-          ? const Center(child: CircularProgressIndicator(color: Colors.amber))
-          : Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: ListView(
+      body: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: ListView(
+          children: [
+            const SizedBox(height: 16),
+            const CircleAvatar(
+              radius: 50,
+              backgroundColor: Colors.amber,
+              child: Icon(Icons.storefront, size: 50, color: Colors.black),
+            ),
+            const SizedBox(height: 20),
+            Center(
+              child: Column(
                 children: [
-                  const SizedBox(height: 20),
-                  Text(
-                    tiendaData!['nombre'] ?? '',
-                    style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    tiendaData!['correo'] ?? '',
-                    style: const TextStyle(color: Colors.white70, fontSize: 16),
-                    textAlign: TextAlign.center,
-                  ),
-                  const Divider(color: Colors.grey),
-                  const SizedBox(height: 20),
-
-                  // Horario
-                  const Text('Horario', style: TextStyle(color: Colors.amber, fontSize: 18)),
+                  Text(nombre,
+                      style: const TextStyle(
+                          color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
-                  Text(
-                    '${tiendaData!['horario']['inicio']} - ${tiendaData!['horario']['fin']}',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Botón para ir a gestión
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pushNamed(context, '/gestion-tienda');
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.amber[700],
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: const Text('Gestionar tienda', style: TextStyle(color: Colors.black)),
-                  ),
+                  Text(correo,
+                      style: const TextStyle(color: Colors.white70, fontSize: 16)),
                 ],
               ),
             ),
+            const Divider(height: 40, color: Colors.white24),
+
+            const Text('Horario de atención', style: TextStyle(color: Colors.amber, fontSize: 18)),
+            const SizedBox(height: 8),
+            Text('$horaInicio - $horaFin', style: const TextStyle(color: Colors.white)),
+            const SizedBox(height: 24),
+
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pushNamed(context, '/gestion-tienda');
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.amber,
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Gestionar tienda'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

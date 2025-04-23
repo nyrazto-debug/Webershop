@@ -30,8 +30,8 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
       user = FirebaseAuth.instance.currentUser;
 
       if (user != null) {
-        final doc = await FirebaseFirestore.instance.collection('usuarios').doc(user!.uid).get();
-        debugPrint('📄 Datos obtenidos del usuario: ${doc.data()}');
+        final doc = await FirebaseFirestore.instance.collection('clientes').doc(user!.uid).get();
+        debugPrint('📄 Datos obtenidos del cliente: ${doc.data()}');
 
         if (!mounted) return;
 
@@ -46,13 +46,11 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
             });
           }
         } else {
-          // Usuario autenticado pero sin documento: cerrar sesión y redirigir
           await FirebaseAuth.instance.signOut();
           if (!mounted) return;
           Navigator.pushReplacementNamed(context, '/login');
         }
       } else {
-        // No autenticado, redirigir a login
         if (!mounted) return;
         Navigator.pushReplacementNamed(context, '/login');
       }
@@ -70,7 +68,7 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
 
     if (nuevoNumero.isNotEmpty && user != null) {
       await FirebaseFirestore.instance
-          .collection('usuarios')
+          .collection('clientes')
           .doc(user!.uid)
           .update({'telefono': nuevoNumero});
       if (!mounted) return;
@@ -90,7 +88,7 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
     await referencia.putFile(File(imagen.path));
     final urlDescarga = await referencia.getDownloadURL();
 
-    await FirebaseFirestore.instance.collection('usuarios').doc(user!.uid).update({'fotoUrl': urlDescarga});
+    await FirebaseFirestore.instance.collection('clientes').doc(user!.uid).update({'fotoUrl': urlDescarga});
 
     setState(() {
       fotoUrl = urlDescarga;
@@ -176,6 +174,19 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
                   onPressed: guardarTelefono,
                 ),
               ],
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.pushNamed(context, '/citas-cliente');
+              },
+              icon: const Icon(Icons.calendar_month, color: Colors.black),
+              label: const Text('Mis citas', style: TextStyle(color: Colors.black)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.amber,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
             ),
           ],
         ),

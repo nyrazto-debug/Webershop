@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:wbershop/services/notificacion_service.dart'; // ✅ NUEVA IMPORTACIÓN
 
 class AgendarCitaScreen extends StatefulWidget {
   final String tiendaId;
@@ -67,6 +68,12 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
         .collection('citas')
         .add(cita);
 
+    // ✅ Enviar notificación a la tienda
+    await NotificacionService.enviarNotificacion(
+      tiendaId: widget.tiendaId,
+      mensaje: 'Nueva cita agendada para el servicio "${widget.servicio}" el $fecha a las $hora.',
+    );
+
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -103,7 +110,6 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
             Text('Servicio: ${widget.servicio}', style: const TextStyle(color: Colors.white, fontSize: 18)),
             const SizedBox(height: 30),
 
-            // Fecha
             const Text('Fecha', style: TextStyle(color: Colors.amber, fontSize: 16)),
             TextButton(
               onPressed: () => _seleccionarFecha(context),
@@ -112,7 +118,6 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
 
             const SizedBox(height: 20),
 
-            // Hora
             const Text('Hora', style: TextStyle(color: Colors.amber, fontSize: 16)),
             TextButton(
               onPressed: () => _seleccionarHora(context),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -10,6 +11,37 @@ class LoginScreen extends StatelessWidget {
     final TextEditingController emailController = TextEditingController();
     final TextEditingController passwordController = TextEditingController();
 
+    Future<void> redirigirSegunRol(BuildContext context) async {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) return;
+
+      final firestore = FirebaseFirestore.instance;
+
+      final tiendaDoc = await firestore.collection('tiendas').doc(uid).get();
+      if (tiendaDoc.exists) {
+        if (!context.mounted) return;
+        Future.microtask(() {
+          Navigator.pushReplacementNamed(context, '/perfil-tienda');
+        });
+        return;
+      }
+
+      final clienteDoc = await firestore.collection('clientes').doc(uid).get();
+      if (clienteDoc.exists) {
+        if (!context.mounted) return;
+        Future.microtask(() {
+          Navigator.pushReplacementNamed(context, '/perfil-cliente');
+        });
+        return;
+      }
+
+      // No tiene perfil registrado
+      if (!context.mounted) return;
+      Future.microtask(() {
+        Navigator.pushReplacementNamed(context, '/seleccion-rol');
+      });
+    }
+
     Future<void> loginUsuario() async {
       try {
         await FirebaseAuth.instance.signInWithEmailAndPassword(
@@ -17,10 +49,7 @@ class LoginScreen extends StatelessWidget {
           password: passwordController.text.trim(),
         );
         if (!context.mounted) return;
-
-        Future.microtask(() {
-          Navigator.pushReplacementNamed(context, '/');
-        });
+        await redirigirSegunRol(context);
       } catch (e) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -43,10 +72,7 @@ class LoginScreen extends StatelessWidget {
 
         await FirebaseAuth.instance.signInWithCredential(credential);
         if (!context.mounted) return;
-
-        Future.microtask(() {
-          Navigator.pushReplacementNamed(context, '/');
-        });
+        await redirigirSegunRol(context);
       } catch (e) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
