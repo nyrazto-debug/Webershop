@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:wbershop/screens/servicios_empleado_screen.dart';
+import 'package:wbershop/screens/agendar_cita_calendar.dart';
 
 class EmpleadosConEvaluacionScreen extends StatelessWidget {
   final String tiendaId;
@@ -92,10 +92,11 @@ class EmpleadosConEvaluacionScreen extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => ServiciosEmpleadoScreen(
+                            builder: (_) => AgendarCitaCalendarScreen(
                               tiendaId: tiendaId,
                               empleadoId: empleadoId,
-                              nombreEmpleado: nombre,
+                              servicio: 'Corte',
+                              duracion: 30,
                             ),
                           ),
                         );

@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'empleados_con_evaluacion_screen.dart'; // 👈 usamos la nueva pantalla con estrellas
-import 'servicios_tienda_screen.dart';
+import 'empleados_con_evaluacion_screen.dart'; // Pantalla con empleados y servicios
 
 class DetalleTiendaScreen extends StatelessWidget {
   final String tiendaId;
@@ -87,30 +86,7 @@ class DetalleTiendaScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 30),
 
-                // Ver servicios
-                ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ServiciosTiendaScreen(
-                          tiendaId: tiendaId,
-                          nombreTienda: nombre,
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.design_services),
-                  label: const Text('Ver servicios'),
-                  style: ElevatedButton.styleFrom(
-                    foregroundColor: Colors.black,
-                    backgroundColor: Colors.amber,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Ver empleados y agendar
+                // Botón para agendar cita
                 ElevatedButton.icon(
                   onPressed: () {
                     Navigator.push(

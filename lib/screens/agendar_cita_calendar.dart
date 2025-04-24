@@ -1,0 +1,156 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+class AgendarCitaCalendarScreen extends StatefulWidget {
+  final String tiendaId;
+  final String empleadoId;
+  final String servicio;
+  final int duracion; // en minutos
+
+  const AgendarCitaCalendarScreen({
+    super.key,
+    required this.tiendaId,
+    required this.empleadoId,
+    required this.servicio,
+    required this.duracion,
+  });
+
+  @override
+  State<AgendarCitaCalendarScreen> createState() => _AgendarCitaCalendarScreenState();
+}
+
+class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
+  DateTime _fechaSeleccionada = DateTime.now();
+
+  List<String> _horasDisponibles = [];
+  String? _horaSeleccionada;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarHorasDisponibles();
+  }
+
+  void _cargarHorasDisponibles() async {
+    final diaSemana = DateFormat('EEEE', 'es_ES').format(_fechaSeleccionada);
+    final empleadoDoc = await FirebaseFirestore.instance
+        .collection('empleados')
+        .doc(widget.empleadoId)
+        .get();
+
+    final datos = empleadoDoc.data();
+    if (datos == null || datos['horario'] == null || datos['horario'][diaSemana] == null) {
+      setState(() => _horasDisponibles = []);
+      return;
+    }
+
+    final inicio = datos['horario'][diaSemana]['inicio'];
+    final fin = datos['horario'][diaSemana]['fin'];
+
+    final format = DateFormat("HH:mm");
+    final horaInicio = format.parse(inicio);
+    final horaFin = format.parse(fin);
+
+    final citasSnapshot = await FirebaseFirestore.instance
+        .collection('citas')
+        .where('empleadoId', isEqualTo: widget.empleadoId)
+        .where('fecha', isEqualTo: DateFormat('yyyy-MM-dd').format(_fechaSeleccionada))
+        .get();
+
+    final horasOcupadas = citasSnapshot.docs.map((doc) => doc['hora'] as String).toSet();
+
+    List<String> disponibles = [];
+    DateTime actual = horaInicio;
+    while (actual.isBefore(horaFin)) {
+      final horaStr = format.format(actual);
+      if (!horasOcupadas.contains(horaStr)) {
+        disponibles.add(horaStr);
+      }
+      actual = actual.add(Duration(minutes: widget.duracion));
+    }
+
+    setState(() => _horasDisponibles = disponibles);
+  }
+
+  void _agendarCita() async {
+    if (_horaSeleccionada == null) return;
+
+    await FirebaseFirestore.instance.collection('citas').add({
+      'tiendaId': widget.tiendaId,
+      'empleadoId': widget.empleadoId,
+      'servicio': widget.servicio,
+      'fecha': DateFormat('yyyy-MM-dd').format(_fechaSeleccionada),
+      'hora': _horaSeleccionada,
+      'duracion': widget.duracion,
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Cita agendada con éxito")),
+    );
+
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        title: const Text('Seleccionar cita'),
+        backgroundColor: Colors.amber,
+        foregroundColor: Colors.black,
+      ),
+      body: Column(
+        children: [
+          CalendarDatePicker(
+            initialDate: _fechaSeleccionada,
+            firstDate: DateTime.now(),
+            lastDate: DateTime.now().add(const Duration(days: 30)),
+            onDateChanged: (date) {
+              setState(() {
+                _fechaSeleccionada = date;
+                _horaSeleccionada = null;
+              });
+              _cargarHorasDisponibles();
+            },
+          ),
+          const SizedBox(height: 20),
+          const Text('Horas disponibles:', style: TextStyle(color: Colors.white, fontSize: 18)),
+          const SizedBox(height: 10),
+          if (_horasDisponibles.isEmpty)
+            const Text('No hay horarios disponibles',
+                style: TextStyle(color: Colors.white70))
+          else
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: _horasDisponibles.map((hora) {
+                final esSeleccionada = hora == _horaSeleccionada;
+                return ChoiceChip(
+                  label: Text(hora),
+                  selected: esSeleccionada,
+                  onSelected: (_) => setState(() => _horaSeleccionada = hora),
+                  selectedColor: Colors.amber,
+                  labelStyle: TextStyle(color: esSeleccionada ? Colors.black : Colors.white),
+                  backgroundColor: Colors.grey[800],
+                );
+              }).toList(),
+            ),
+          const Spacer(),
+          if (_horaSeleccionada != null)
+            ElevatedButton(
+              onPressed: _agendarCita,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.amber,
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+              ),
+              child: const Text('Confirmar cita'),
+            ),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+}
