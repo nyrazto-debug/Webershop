@@ -1,12 +1,44 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
-import 'empleados_con_evaluacion_screen.dart';
+import 'agendar_cita_calendar.dart';
 
 class DetalleTiendaScreen extends StatelessWidget {
   final String tiendaId;
 
   const DetalleTiendaScreen({super.key, required this.tiendaId});
+
+  Future<double> obtenerRating(String empleadoId) async {
+    final snapshot = await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(tiendaId)
+        .collection('empleados')
+        .doc(empleadoId)
+        .collection('calificaciones')
+        .get();
+
+    if (snapshot.docs.isEmpty) return 0;
+    final total = snapshot.docs.fold<double>(
+      0.0,
+      (sum, doc) => sum + (doc['estrella'] ?? 0),
+    );
+
+    return total / snapshot.docs.length;
+  }
+
+  Future<Map<String, dynamic>?> obtenerPrimerServicio(String empleadoId) async {
+    final snapshot = await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(tiendaId)
+        .collection('empleados')
+        .doc(empleadoId)
+        .collection('servicios')
+        .limit(1)
+        .get();
+
+    if (snapshot.docs.isEmpty) return null;
+    return snapshot.docs.first.data();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,19 +60,11 @@ class DetalleTiendaScreen extends StatelessWidget {
         }
 
         final datos = snapshot.data!.data() as Map<String, dynamic>?;
-
-        if (datos == null) {
-          return const Scaffold(
-            backgroundColor: Colors.black,
-            body: Center(child: Text('Datos no disponibles', style: TextStyle(color: Colors.white))),
-          );
-        }
-
-        final nombre = datos['nombre'] ?? 'Tienda';
-        final logoUrl = datos['logoUrl'] ?? '';
-        final ubicacion = datos['ubicacion'] ?? 'No especificada';
-        final telefono = datos['telefono'] ?? 'No disponible';
-        final imagenes = (datos['imagenes'] as List?)?.cast<String>() ?? [];
+        final nombre = datos?['nombre'] ?? 'Tienda';
+        final logoUrl = datos?['logoUrl'] ?? '';
+        final direccion = datos?['direccion'] ?? 'No especificada';
+        final telefono = datos?['telefono'] ?? 'No disponible';
+        final imagenes = (datos?['imagenes'] as List?)?.cast<String>() ?? [];
 
         return Scaffold(
           backgroundColor: Colors.black,
@@ -50,30 +74,26 @@ class DetalleTiendaScreen extends StatelessWidget {
             title: Text(nombre),
           ),
           body: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 CircleAvatar(
                   backgroundImage: NetworkImage(logoUrl),
                   radius: 50,
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  nombre,
-                  style: const TextStyle(color: Colors.amber, fontSize: 22, fontWeight: FontWeight.bold),
-                ),
+                const SizedBox(height: 16),
+                Text(nombre,
+                    style: const TextStyle(
+                      color: Colors.amber,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    )),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     const Icon(Icons.location_on, color: Colors.white70),
                     const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        ubicacion,
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                    ),
+                    Expanded(child: Text(direccion, style: const TextStyle(color: Colors.white70))),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -81,29 +101,21 @@ class DetalleTiendaScreen extends StatelessWidget {
                   children: [
                     const Icon(Icons.phone, color: Colors.white70),
                     const SizedBox(width: 8),
-                    Text(
-                      telefono,
-                      style: const TextStyle(color: Colors.white70),
-                    ),
+                    Text(telefono, style: const TextStyle(color: Colors.white70)),
                   ],
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 24),
 
                 if (imagenes.isNotEmpty)
                   ImageSlideshow(
-                    height: 200,
+                    height: 180,
                     indicatorColor: Colors.amber,
-                    indicatorBackgroundColor: Colors.white24,
-                    autoPlayInterval: 4000,
+                    autoPlayInterval: 3000,
                     isLoop: true,
                     children: imagenes.map((url) {
                       return ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: Image.network(
-                          url,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                        ),
+                        child: Image.network(url, fit: BoxFit.cover, width: double.infinity),
                       );
                     }).toList(),
                   )
@@ -114,25 +126,97 @@ class DetalleTiendaScreen extends StatelessWidget {
                   ),
 
                 const SizedBox(height: 30),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => EmpleadosConEvaluacionScreen(
-                          tiendaId: tiendaId,
-                          nombreTienda: nombre,
-                        ),
-                      ),
+                const Text('Empleados',
+                    style: TextStyle(color: Colors.amber, fontSize: 20, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+
+                FutureBuilder<QuerySnapshot>(
+                  future: FirebaseFirestore.instance
+                      .collection('tiendas')
+                      .doc(tiendaId)
+                      .collection('empleados')
+                      .get(),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                      return const Text('No hay empleados aún',
+                          style: TextStyle(color: Colors.white54));
+                    }
+
+                    final empleados = snapshot.data!.docs;
+
+                    return Column(
+                      children: empleados.map((empleado) {
+                        final datos = empleado.data() as Map<String, dynamic>;
+                        final nombreEmpleado = datos['nombre'] ?? '';
+                        final fotoUrl = datos['fotoUrl'] ?? '';
+                        final empleadoId = empleado.id;
+
+                        return FutureBuilder<double>(
+                          future: obtenerRating(empleadoId),
+                          builder: (context, ratingSnapshot) {
+                            final rating = ratingSnapshot.data ?? 0;
+
+                            return Card(
+                              color: Colors.grey[900],
+                              margin: const EdgeInsets.symmetric(vertical: 8),
+                              child: ListTile(
+                                leading: CircleAvatar(
+                                  backgroundImage: fotoUrl.isNotEmpty
+                                      ? NetworkImage(fotoUrl)
+                                      : null,
+                                  child: fotoUrl.isEmpty
+                                      ? const Icon(Icons.person)
+                                      : null,
+                                ),
+                                title: Text(nombreEmpleado,
+                                    style: const TextStyle(color: Colors.white)),
+                                subtitle: Row(
+                                  children: List.generate(5, (i) {
+                                    return Icon(
+                                      i < rating.round()
+                                          ? Icons.star
+                                          : Icons.star_border,
+                                      color: Colors.amber,
+                                      size: 18,
+                                    );
+                                  }),
+                                ),
+                                trailing: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.amber,
+                                    foregroundColor: Colors.black,
+                                  ),
+                                  onPressed: () async {
+                                    final primerServicio =
+                                        await obtenerPrimerServicio(empleadoId);
+                                    if (primerServicio == null) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Este empleado no tiene servicios disponibles')),
+                                      );
+                                      return;
+                                    }
+
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => AgendarCitaCalendarScreen(
+                                          tiendaId: tiendaId,
+                                          empleadoId: empleadoId,
+                                          servicio: primerServicio['nombre'],
+                                          duracion: primerServicio['duracion'],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text('Agendar'),
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      }).toList(),
                     );
                   },
-                  icon: const Icon(Icons.calendar_month),
-                  label: const Text('Agendar cita'),
-                  style: ElevatedButton.styleFrom(
-                    foregroundColor: Colors.black,
-                    backgroundColor: Colors.amber,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  ),
                 ),
               ],
             ),

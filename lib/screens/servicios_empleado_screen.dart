@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:wbershop/screens/seleccionar_horario_screen.dart';
+import 'package:wbershop/screens/agendar_cita_calendar.dart';
 
 class ServiciosEmpleadoScreen extends StatelessWidget {
   final String tiendaId;
@@ -50,15 +50,17 @@ class ServiciosEmpleadoScreen extends StatelessWidget {
             itemCount: servicios.length,
             itemBuilder: (context, index) {
               final servicio = servicios[index];
+              final nombreServicio = servicio['nombre'] ?? '';
+              final duracion = servicio['duracion'];
               return Card(
                 color: Colors.grey[900],
                 child: ListTile(
                   title: Text(
-                    servicio['nombre'] ?? '',
+                    nombreServicio,
                     style: const TextStyle(color: Colors.white),
                   ),
                   subtitle: Text(
-                    'Duración: ${servicio['duracion']} min\nPrecio: L${servicio['precio'].toString()}',
+                    'Duración: $duracion min\nPrecio: L${servicio['precio'].toString()}',
                     style: const TextStyle(color: Colors.white70),
                   ),
                   trailing: const Icon(Icons.calendar_month, color: Colors.amber),
@@ -66,13 +68,11 @@ class ServiciosEmpleadoScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => SeleccionarHorarioScreen(
+                        builder: (context) => AgendarCitaCalendarScreen(
                           tiendaId: tiendaId,
                           empleadoId: empleadoId,
-                          servicioId: servicio.id,
-                          nombreServicio: servicio['nombre'],
-                          duracionMinutos: servicio['duracion'],
-                          precio: servicio['precio'],
+                          servicio: nombreServicio,
+                          duracion: duracion,
                         ),
                       ),
                     );

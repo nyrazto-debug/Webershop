@@ -34,7 +34,11 @@ class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
 
   void _cargarHorasDisponibles() async {
     final diaSemana = DateFormat('EEEE', 'es_ES').format(_fechaSeleccionada);
+
+    // 🔧 CORREGIDO: Ruta correcta al empleado dentro de la tienda
     final empleadoDoc = await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(widget.tiendaId)
         .collection('empleados')
         .doc(widget.empleadoId)
         .get();
