@@ -8,7 +8,6 @@ import 'dart:io';
 import 'package:wbershop/screens/agregar_servicio_empleado.dart';
 import 'package:wbershop/screens/ver_servicios_empleado.dart';
 import 'package:wbershop/screens/configurar_horario_empleado.dart';
-import 'package:wbershop/screens/configurar_horario_screen.dart';
 import 'package:wbershop/screens/subir_imagenes_tienda_screen.dart'; // <-- IMPORT NUEVO
 
 class GestionTiendaScreen extends StatefulWidget {
@@ -219,7 +218,6 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
               ),
             ),
             const SizedBox(height: 20),
-
             DropdownButtonFormField<String>(
               value: categoriaSeleccionada,
               dropdownColor: Colors.grey[900],
@@ -266,26 +264,7 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
               ),
               child: const Text('Guardar categoría'),
             ),
-
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const ConfigurarHorarioScreen()),
-                );
-              },
-              icon: const Icon(Icons.access_time),
-              label: const Text('Configurar horario de tienda'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amber,
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            ),
             const SizedBox(height: 30),
-
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -297,7 +276,6 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
               ],
             ),
             const SizedBox(height: 10),
-
             for (var empleado in empleados)
               Card(
                 color: Colors.grey[850],
@@ -362,7 +340,6 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
                   ),
                 ),
               ),
-
             const SizedBox(height: 30),
             ElevatedButton.icon(
               onPressed: () {
