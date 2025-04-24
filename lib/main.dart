@@ -6,7 +6,7 @@ import 'screens/seleccion_rol_screen.dart';
 import 'screens/registro_cliente_screen.dart';
 import 'screens/registro_tienda_screen.dart';
 import 'screens/perfil_tienda_screen.dart';
-import 'screens/pantalla_categorias_tienda.dart'; // ✅ Ruta actualizada correctamente
+import 'screens/pantalla_categorias_tienda.dart';
 import 'screens/citas_tienda.dart';
 import 'screens/carrito_screen.dart';
 import 'screens/login_screen.dart';
@@ -15,6 +15,7 @@ import 'screens/perfil_cliente_screen.dart';
 import 'screens/citas_cliente_screen.dart';
 import 'screens/gestion_tienda.dart';
 import 'screens/configurar_horario_screen.dart';
+import 'screens/subir_imagenes_tienda_screen.dart'; // ✅ Import de la nueva pantalla
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,7 +46,7 @@ class WbershopApp extends StatelessWidget {
         '/registro-tienda': (context) => const RegistroTiendaScreen(),
         '/perfil-tienda': (context) => const PerfilTiendaScreen(),
         '/perfil-cliente': (context) => const PerfilClienteScreen(),
-        '/explorar-tiendas': (context) => const PantallaCategoriasTienda(), // ✅ Ya apunta a la correcta
+        '/explorar-tiendas': (context) => const PantallaCategoriasTienda(),
         '/citas-tienda': (context) => const CitasTienda(),
         '/carrito': (context) => CarritoScreen(),
         '/login': (context) => const LoginScreen(),
@@ -53,6 +54,7 @@ class WbershopApp extends StatelessWidget {
         '/citas-cliente': (context) => const CitasClienteScreen(),
         '/gestion-tienda': (context) => const GestionTiendaScreen(),
         '/configurar-horario': (context) => const ConfigurarHorarioScreen(),
+        '/subir-imagenes': (context) => SubirImagenesTiendaScreen(tiendaId: ''), // 👈 Aquí puedes pasar el ID dinámico si lo usas con push
       },
     );
   }

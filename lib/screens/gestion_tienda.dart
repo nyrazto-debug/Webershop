@@ -9,6 +9,7 @@ import 'package:wbershop/screens/agregar_servicio_empleado.dart';
 import 'package:wbershop/screens/ver_servicios_empleado.dart';
 import 'package:wbershop/screens/configurar_horario_empleado.dart';
 import 'package:wbershop/screens/configurar_horario_screen.dart';
+import 'package:wbershop/screens/subir_imagenes_tienda_screen.dart'; // <-- IMPORT NUEVO
 
 class GestionTiendaScreen extends StatefulWidget {
   const GestionTiendaScreen({super.key});
@@ -361,6 +362,26 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
                   ),
                 ),
               ),
+
+            const SizedBox(height: 30),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => SubirImagenesTiendaScreen(tiendaId: uid),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.photo_library),
+              label: const Text('Gestionar imágenes de tienda'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.amber,
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
           ],
         ),
       ),

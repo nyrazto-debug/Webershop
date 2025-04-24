@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'empleados_con_evaluacion_screen.dart'; // Pantalla con empleados y servicios
+import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
+import 'empleados_con_evaluacion_screen.dart';
 
 class DetalleTiendaScreen extends StatelessWidget {
   final String tiendaId;
@@ -39,6 +40,7 @@ class DetalleTiendaScreen extends StatelessWidget {
         final logoUrl = datos['logoUrl'] ?? '';
         final ubicacion = datos['ubicacion'] ?? 'No especificada';
         final telefono = datos['telefono'] ?? 'No disponible';
+        final imagenes = (datos['imagenes'] as List?)?.cast<String>() ?? [];
 
         return Scaffold(
           backgroundColor: Colors.black,
@@ -50,6 +52,7 @@ class DetalleTiendaScreen extends StatelessWidget {
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 CircleAvatar(
                   backgroundImage: NetworkImage(logoUrl),
@@ -86,7 +89,31 @@ class DetalleTiendaScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 30),
 
-                // Botón para agendar cita
+                if (imagenes.isNotEmpty)
+                  ImageSlideshow(
+                    height: 200,
+                    indicatorColor: Colors.amber,
+                    indicatorBackgroundColor: Colors.white24,
+                    autoPlayInterval: 4000,
+                    isLoop: true,
+                    children: imagenes.map((url) {
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(
+                          url,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                        ),
+                      );
+                    }).toList(),
+                  )
+                else
+                  const Text(
+                    'Esta tienda aún no ha subido imágenes',
+                    style: TextStyle(color: Colors.white54),
+                  ),
+
+                const SizedBox(height: 30),
                 ElevatedButton.icon(
                   onPressed: () {
                     Navigator.push(
