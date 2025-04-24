@@ -22,7 +22,6 @@ class AgendarCitaCalendarScreen extends StatefulWidget {
 
 class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
   DateTime _fechaSeleccionada = DateTime.now();
-
   List<String> _horasDisponibles = [];
   String? _horaSeleccionada;
 
@@ -33,12 +32,19 @@ class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
   }
 
   void _cargarHorasDisponibles() async {
-    final diaSemana = DateFormat('EEEE', 'es_ES').format(_fechaSeleccionada);
+    final nombresDias = {
+      'Monday': 'lunes',
+      'Tuesday': 'martes',
+      'Wednesday': 'miércoles',
+      'Thursday': 'jueves',
+      'Friday': 'viernes',
+      'Saturday': 'sábado',
+      'Sunday': 'domingo',
+    };
+    final diaEnIngles = DateFormat('EEEE').format(_fechaSeleccionada);
+    final diaSemana = nombresDias[diaEnIngles] ?? '';
 
-    // 🔧 CORREGIDO: Ruta correcta al empleado dentro de la tienda
     final empleadoDoc = await FirebaseFirestore.instance
-        .collection('tiendas')
-        .doc(widget.tiendaId)
         .collection('empleados')
         .doc(widget.empleadoId)
         .get();
