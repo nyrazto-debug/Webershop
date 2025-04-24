@@ -17,10 +17,12 @@ class AgendarCitaCalendarScreen extends StatefulWidget {
   });
 
   @override
-  State<AgendarCitaCalendarScreen> createState() => _AgendarCitaCalendarScreenState();
+  State<AgendarCitaCalendarScreen> createState() =>
+      _AgendarCitaCalendarScreenState();
 }
 
-class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
+class _AgendarCitaCalendarScreenState
+    extends State<AgendarCitaCalendarScreen> {
   DateTime _fechaSeleccionada = DateTime.now();
   List<String> _horasDisponibles = [];
   String? _horaSeleccionada;
@@ -50,13 +52,20 @@ class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
         .get();
 
     final datos = empleadoDoc.data();
-    if (datos == null || datos['horario'] == null || datos['horario'][diaSemana] == null) {
+    if (datos == null ||
+        datos['horario'] == null ||
+        datos['horario'][diaSemana] == null) {
       setState(() => _horasDisponibles = []);
       return;
     }
 
     final inicio = datos['horario'][diaSemana]['inicio'];
     final fin = datos['horario'][diaSemana]['fin'];
+
+    if (inicio == null || fin == null) {
+      setState(() => _horasDisponibles = []);
+      return;
+    }
 
     final format = DateFormat("HH:mm");
     final horaInicio = format.parse(inicio);
@@ -65,10 +74,12 @@ class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
     final citasSnapshot = await FirebaseFirestore.instance
         .collection('citas')
         .where('empleadoId', isEqualTo: widget.empleadoId)
-        .where('fecha', isEqualTo: DateFormat('yyyy-MM-dd').format(_fechaSeleccionada))
+        .where('fecha',
+            isEqualTo: DateFormat('yyyy-MM-dd').format(_fechaSeleccionada))
         .get();
 
-    final horasOcupadas = citasSnapshot.docs.map((doc) => doc['hora'] as String).toSet();
+    final horasOcupadas =
+        citasSnapshot.docs.map((doc) => doc['hora'] as String).toSet();
 
     List<String> disponibles = [];
     DateTime actual = horaInicio;
@@ -126,7 +137,8 @@ class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
             },
           ),
           const SizedBox(height: 20),
-          const Text('Horas disponibles:', style: TextStyle(color: Colors.white, fontSize: 18)),
+          const Text('Horas disponibles:',
+              style: TextStyle(color: Colors.white, fontSize: 18)),
           const SizedBox(height: 10),
           if (_horasDisponibles.isEmpty)
             const Text('No hay horarios disponibles',
@@ -140,9 +152,11 @@ class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
                 return ChoiceChip(
                   label: Text(hora),
                   selected: esSeleccionada,
-                  onSelected: (_) => setState(() => _horaSeleccionada = hora),
+                  onSelected: (_) =>
+                      setState(() => _horaSeleccionada = hora),
                   selectedColor: Colors.amber,
-                  labelStyle: TextStyle(color: esSeleccionada ? Colors.black : Colors.white),
+                  labelStyle: TextStyle(
+                      color: esSeleccionada ? Colors.black : Colors.white),
                   backgroundColor: Colors.grey[800],
                 );
               }).toList(),
@@ -154,7 +168,8 @@ class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.amber,
                 foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
               ),
               child: const Text('Confirmar cita'),
             ),
