@@ -5,14 +5,6 @@ import 'package:wbershop/screens/detalle_tienda_screen.dart';
 class PantallaCategoriasTienda extends StatelessWidget {
   const PantallaCategoriasTienda({super.key});
 
-  final List<String> categorias = const [
-    'Barberías',
-    'Salones',
-    'Veterinarias',
-    'Casa Tatuadora',
-    'Clínicas',
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -22,34 +14,52 @@ class PantallaCategoriasTienda extends StatelessWidget {
         backgroundColor: Colors.amber,
         foregroundColor: Colors.black,
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: categorias.length,
-        itemBuilder: (context, index) {
-          final categoria = categorias[index];
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ListaTiendasPorCategoria(categoria: categoria),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance.collection('categorias').snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator(color: Colors.amber));
+          }
+
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return const Center(child: Text(
+              'No hay categorías registradas',
+              style: TextStyle(color: Colors.white70),
+            ));
+          }
+
+          final categorias = snapshot.data!.docs.map((doc) => doc['nombre'] as String).toList();
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: categorias.length,
+            itemBuilder: (context, index) {
+              final categoria = categorias[index];
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: GestureDetector(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ListaTiendasPorCategoria(categoria: categoria),
+                    ),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[900],
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.amber),
+                    ),
+                    child: Text(
+                      categoria,
+                      style: const TextStyle(color: Colors.white, fontSize: 18),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.grey[900],
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.amber),
-                ),
-                child: Text(
-                  categoria,
-                  style: const TextStyle(color: Colors.white, fontSize: 18),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
+              );
+            },
           );
         },
       ),
@@ -102,8 +112,8 @@ class ListaTiendasPorCategoria extends StatelessWidget {
                   leading: tienda['logoUrl'] != null && tienda['logoUrl'].toString().isNotEmpty
                       ? CircleAvatar(backgroundImage: NetworkImage(tienda['logoUrl']))
                       : const CircleAvatar(child: Icon(Icons.store)),
-                  title: Text(tienda['nombre'], style: const TextStyle(color: Colors.white)),
-                  subtitle: Text(tienda['correo'], style: const TextStyle(color: Colors.white70)),
+                  title: Text(tienda['nombre'] ?? 'Sin nombre', style: const TextStyle(color: Colors.white)),
+                  subtitle: Text(tienda['correo'] ?? '', style: const TextStyle(color: Colors.white70)),
                   trailing: const Icon(Icons.arrow_forward_ios, color: Colors.amber),
                   onTap: () {
                     Navigator.push(
