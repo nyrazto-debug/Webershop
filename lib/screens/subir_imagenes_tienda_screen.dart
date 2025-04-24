@@ -33,7 +33,6 @@ class _SubirImagenesTiendaScreenState extends State<SubirImagenesTiendaScreen> {
 
     _imagenes.add(url);
 
-    // Guardar en Firestore
     await FirebaseFirestore.instance.collection('tiendas').doc(widget.tiendaId).update({
       'imagenes': _imagenes,
     });
@@ -50,6 +49,28 @@ class _SubirImagenesTiendaScreenState extends State<SubirImagenesTiendaScreen> {
         setState(() => _imagenes = urls.map((e) => e.toString()).toList());
       }
     }
+  }
+
+  Future<void> _eliminarImagen(String url) async {
+    setState(() => _cargando = true);
+
+    try {
+      // Eliminar de Firebase Storage
+      final ref = FirebaseStorage.instance.refFromURL(url);
+      await ref.delete();
+
+      // Eliminar del array local y actualizar Firestore
+      _imagenes.remove(url);
+      await FirebaseFirestore.instance.collection('tiendas').doc(widget.tiendaId).update({
+        'imagenes': _imagenes,
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error al eliminar imagen: $e')),
+      );
+    }
+
+    setState(() => _cargando = false);
   }
 
   @override
@@ -90,12 +111,47 @@ class _SubirImagenesTiendaScreenState extends State<SubirImagenesTiendaScreen> {
                       : ListView.builder(
                           itemCount: _imagenes.length,
                           itemBuilder: (context, index) {
-                            return Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.network(_imagenes[index]),
-                              ),
+                            final url = _imagenes[index];
+                            return Stack(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Image.network(url),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 10,
+                                  right: 10,
+                                  child: IconButton(
+                                    icon: const Icon(Icons.delete, color: Colors.red),
+                                    onPressed: () async {
+                                      final confirmar = await showDialog<bool>(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          backgroundColor: Colors.grey[900],
+                                          title: const Text('¿Eliminar imagen?', style: TextStyle(color: Colors.white)),
+                                          content: const Text('Esta acción no se puede deshacer.', style: TextStyle(color: Colors.white70)),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(context, false),
+                                              child: const Text('Cancelar', style: TextStyle(color: Colors.white54)),
+                                            ),
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(context, true),
+                                              child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      if (confirmar == true) {
+                                        await _eliminarImagen(url);
+                                      }
+                                    },
+                                  ),
+                                ),
+                              ],
                             );
                           },
                         ),

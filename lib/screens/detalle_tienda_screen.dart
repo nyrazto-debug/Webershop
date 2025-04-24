@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
-import 'agendar_cita_calendar.dart';
+import 'servicios_empleado_screen.dart';
 
 class DetalleTiendaScreen extends StatelessWidget {
   final String tiendaId;
@@ -24,20 +24,6 @@ class DetalleTiendaScreen extends StatelessWidget {
     );
 
     return total / snapshot.docs.length;
-  }
-
-  Future<Map<String, dynamic>?> obtenerPrimerServicio(String empleadoId) async {
-    final snapshot = await FirebaseFirestore.instance
-        .collection('tiendas')
-        .doc(tiendaId)
-        .collection('empleados')
-        .doc(empleadoId)
-        .collection('servicios')
-        .limit(1)
-        .get();
-
-    if (snapshot.docs.isEmpty) return null;
-    return snapshot.docs.first.data();
   }
 
   @override
@@ -186,24 +172,14 @@ class DetalleTiendaScreen extends StatelessWidget {
                                     backgroundColor: Colors.amber,
                                     foregroundColor: Colors.black,
                                   ),
-                                  onPressed: () async {
-                                    final primerServicio =
-                                        await obtenerPrimerServicio(empleadoId);
-                                    if (primerServicio == null) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Este empleado no tiene servicios disponibles')),
-                                      );
-                                      return;
-                                    }
-
+                                  onPressed: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => AgendarCitaCalendarScreen(
+                                        builder: (_) => ServiciosEmpleadoScreen(
                                           tiendaId: tiendaId,
                                           empleadoId: empleadoId,
-                                          servicio: primerServicio['nombre'],
-                                          duracion: primerServicio['duracion'],
+                                          nombreEmpleado: nombreEmpleado,
                                         ),
                                       ),
                                     );
