@@ -34,17 +34,28 @@ class _AgregarServicioEmpleadoScreenState extends State<AgregarServicioEmpleadoS
       return;
     }
 
+    final servicioData = {
+      'nombre': nombre,
+      'duracion': duracion,
+      'precio': precio,
+      'empleadoId': widget.empleadoId,
+    };
+
+    // Guardar dentro del subgrupo del empleado
     await FirebaseFirestore.instance
         .collection('tiendas')
         .doc(uid)
         .collection('empleados')
         .doc(widget.empleadoId)
         .collection('servicios')
-        .add({
-      'nombre': nombre,
-      'duracion': duracion,
-      'precio': precio,
-    });
+        .add(servicioData);
+
+    // Guardar también en la colección general de servicios de la tienda
+    await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(uid)
+        .collection('servicios')
+        .add(servicioData);
 
     if (!mounted) return;
     Navigator.pop(context); // Volver atrás luego de guardar
