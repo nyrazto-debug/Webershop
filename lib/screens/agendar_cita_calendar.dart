@@ -23,7 +23,8 @@ class AgendarCitaCalendarScreen extends StatefulWidget {
       _AgendarCitaCalendarScreenState();
 }
 
-class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
+class _AgendarCitaCalendarScreenState
+    extends State<AgendarCitaCalendarScreen> {
   DateTime _fechaSeleccionada = DateTime.now();
   List<String> _horasDisponibles = [];
   String? _horaSeleccionada;
@@ -79,10 +80,12 @@ class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
         .collection('empleados')
         .doc(widget.empleadoId)
         .collection('citas')
-        .where('fecha', isEqualTo: DateFormat('yyyy-MM-dd').format(_fechaSeleccionada))
+        .where('fecha',
+            isEqualTo: DateFormat('yyyy-MM-dd').format(_fechaSeleccionada))
         .get();
 
-    final horasOcupadas = citasSnapshot.docs.map((doc) => doc['hora'] as String).toSet();
+    final horasOcupadas =
+        citasSnapshot.docs.map((doc) => doc['hora'] as String).toSet();
 
     List<String> disponibles = [];
     DateTime actual = horaInicio;
@@ -131,8 +134,9 @@ class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
     final servicioDoc = await FirebaseFirestore.instance
         .collection('tiendas')
         .doc(widget.tiendaId)
-        .collection('servicios')
-        .where('empleadoId', isEqualTo: widget.empleadoId)
+        .collection('empleados')
+        .doc(widget.empleadoId)
+        .collection('servicios') // ✅ CAMBIO CLAVE AQUÍ
         .where('nombre', isEqualTo: widget.servicio)
         .limit(1)
         .get();
@@ -173,7 +177,7 @@ class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
     await NotificacionService.enviarNotificacion(
       tiendaId: widget.tiendaId,
       mensaje:
-          'Nueva cita agendada: $clienteNombre ha reservado "${widget.servicio}" para el ${DateFormat('yyyy-MM-dd').format(_fechaSeleccionada)} a las $_horaSeleccionada.',
+          'Nueva cita: $clienteNombre agendó "$widget.servicio" para el ${DateFormat('yyyy-MM-dd').format(_fechaSeleccionada)} a las $_horaSeleccionada.',
     );
 
     if (!mounted) return;
