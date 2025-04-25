@@ -46,21 +46,22 @@ class _AgendarCitaCalendarScreenState
     final diaEnIngles = DateFormat('EEEE').format(_fechaSeleccionada);
     final diaSemana = nombresDias[diaEnIngles] ?? '';
 
-    final empleadoDoc = await FirebaseFirestore.instance
+    final docHorario = await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(widget.tiendaId)
         .collection('empleados')
         .doc(widget.empleadoId)
+        .collection('horario')
+        .doc(diaSemana)
         .get();
 
-    final datos = empleadoDoc.data();
-    if (datos == null ||
-        datos['horario'] == null ||
-        datos['horario'][diaSemana] == null) {
+    if (!docHorario.exists || !(docHorario['disponible'] ?? false)) {
       setState(() => _horasDisponibles = []);
       return;
     }
 
-    final inicio = datos['horario'][diaSemana]['inicio'];
-    final fin = datos['horario'][diaSemana]['fin'];
+    final inicio = docHorario['inicio'];
+    final fin = docHorario['fin'];
 
     if (inicio == null || fin == null) {
       setState(() => _horasDisponibles = []);

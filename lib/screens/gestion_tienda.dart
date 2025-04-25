@@ -8,7 +8,8 @@ import 'dart:io';
 import 'package:wbershop/screens/agregar_servicio_empleado.dart';
 import 'package:wbershop/screens/ver_servicios_empleado.dart';
 import 'package:wbershop/screens/configurar_horario_empleado.dart';
-import 'package:wbershop/screens/subir_imagenes_tienda_screen.dart'; // <-- IMPORT NUEVO
+import 'package:wbershop/screens/subir_imagenes_tienda_screen.dart';
+import 'package:wbershop/screens/configurar_horario_tienda_screen.dart'; // <-- NUEVO IMPORT
 
 class GestionTiendaScreen extends StatefulWidget {
   const GestionTiendaScreen({super.key});
@@ -263,6 +264,21 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
                 foregroundColor: Colors.black,
               ),
               child: const Text('Guardar categoría'),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => ConfigurarHorarioTiendaScreen(tiendaId: uid)),
+                );
+              },
+              icon: const Icon(Icons.access_time),
+              label: const Text('Horario de atención de la tienda'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.amber,
+                foregroundColor: Colors.black,
+              ),
             ),
             const SizedBox(height: 30),
             Row(
