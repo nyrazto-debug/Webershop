@@ -15,22 +15,45 @@ class _CarritoScreenState extends State<CarritoScreen> {
   Future<List<Map<String, dynamic>>> obtenerCitas() async {
     if (user == null) return [];
 
-    final snapshot = await FirebaseFirestore.instance
-        .collection('citas')
-        .where('clienteId', isEqualTo: user!.uid)
-        .get();
+    List<Map<String, dynamic>> citasCliente = [];
 
-    return snapshot.docs.map((doc) {
-      final data = doc.data();
-      return {
-        'servicio': data['servicio'] ?? '',
-        'tiendaNombre': data['tiendaNombre'] ?? '',
-        'empleadoNombre': data['empleadoNombre'] ?? '',
-        'fecha': data['fecha'] ?? '',
-        'hora': data['hora'] ?? '',
-        'precio': data['precio'] ?? 0,
-      };
-    }).toList();
+    final tiendasSnapshot = await FirebaseFirestore.instance.collection('tiendas').get();
+
+    for (var tiendaDoc in tiendasSnapshot.docs) {
+      final tiendaId = tiendaDoc.id;
+      final empleadosSnapshot = await FirebaseFirestore.instance
+          .collection('tiendas')
+          .doc(tiendaId)
+          .collection('empleados')
+          .get();
+
+      for (var empleadoDoc in empleadosSnapshot.docs) {
+        final empleadoId = empleadoDoc.id;
+
+        final citasSnapshot = await FirebaseFirestore.instance
+            .collection('tiendas')
+            .doc(tiendaId)
+            .collection('empleados')
+            .doc(empleadoId)
+            .collection('citas')
+            .where('clienteId', isEqualTo: user!.uid)
+            .get();
+
+        for (var citaDoc in citasSnapshot.docs) {
+          final data = citaDoc.data();
+          citasCliente.add({
+            'servicio': data['servicio'] ?? '',
+            'tiendaNombre': data['tiendaNombre'] ?? '',
+            'empleadoNombre': data['empleadoNombre'] ?? '',
+            'fecha': data['fecha'] ?? '',
+            'hora': data['hora'] ?? '',
+            'precio': data['precio'] ?? 0,
+          });
+        }
+      }
+    }
+
+    return citasCliente;
   }
 
   @override
@@ -54,18 +77,29 @@ class _CarritoScreenState extends State<CarritoScreen> {
           final citas = snapshot.data ?? [];
 
           if (citas.isEmpty) {
-            return const Center(
-              child: Text(
-                'Carrito vacío - No hay citas agendadas',
-                style: TextStyle(color: Colors.white70),
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.shopping_cart_outlined, size: 100, color: Colors.amber.withOpacity(0.6)),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Tu carrito está vacío',
+                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Agenda tu cita y ahorra tiempo ya',
+                    style: TextStyle(color: Colors.white70, fontSize: 16),
+                  ),
+                ],
               ),
             );
           }
 
           double total = 0;
           for (var cita in citas) {
-            final precio =
-                (cita['precio'] is num) ? cita['precio'].toDouble() : 0.0;
+            final precio = (cita['precio'] is num) ? cita['precio'].toDouble() : 0.0;
             total += precio;
           }
 
