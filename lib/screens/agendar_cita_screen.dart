@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:wbershop/services/notificacion_service.dart'; // ✅ NUEVA IMPORTACIÓN
+import 'package:wbershop/services/notificacion_service.dart';
 
 class AgendarCitaScreen extends StatefulWidget {
   final String tiendaId;
@@ -42,7 +42,30 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
       initialTime: TimeOfDay.now(),
       builder: (context, child) => Theme(data: ThemeData.dark(), child: child!),
     );
+
     if (hora != null && mounted) {
+      // Validar que la hora no sea pasada si la fecha es hoy
+      final now = DateTime.now();
+      final hoy = DateTime(now.year, now.month, now.day);
+      if (_fechaSeleccionada != null && _fechaSeleccionada!.compareTo(hoy) == 0) {
+        final selectedTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          hora.hour,
+          hora.minute,
+        );
+        if (selectedTime.isBefore(now)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('No puedes seleccionar una hora pasada.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          return;
+        }
+      }
+
       setState(() {
         _horaSeleccionada = hora;
       });
@@ -50,7 +73,15 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
   }
 
   Future<void> _guardarCita() async {
-    if (_fechaSeleccionada == null || _horaSeleccionada == null) return;
+    if (_fechaSeleccionada == null || _horaSeleccionada == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Selecciona una fecha y hora antes de confirmar.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
 
     final fecha = DateFormat('yyyy-MM-dd').format(_fechaSeleccionada!);
     final hora = _horaSeleccionada!.format(context);
@@ -62,26 +93,36 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
       'creadoEn': FieldValue.serverTimestamp(),
     };
 
-    await FirebaseFirestore.instance
-        .collection('tiendas')
-        .doc(widget.tiendaId)
-        .collection('citas')
-        .add(cita);
+    try {
+      await FirebaseFirestore.instance
+          .collection('tiendas')
+          .doc(widget.tiendaId)
+          .collection('citas')
+          .add(cita);
 
-    // ✅ Enviar notificación a la tienda
-    await NotificacionService.enviarNotificacion(
-      tiendaId: widget.tiendaId,
-      mensaje: 'Nueva cita agendada para el servicio "${widget.servicio}" el $fecha a las $hora.',
-    );
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Cita agendada exitosamente'),
-          backgroundColor: Colors.green,
-        ),
+      await NotificacionService.enviarNotificacion(
+        tiendaId: widget.tiendaId,
+        mensaje: 'Nueva cita agendada para el servicio "${widget.servicio}" el $fecha a las $hora.',
       );
-      Navigator.pop(context);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Cita agendada exitosamente'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error al agendar la cita: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
@@ -111,17 +152,19 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
             const SizedBox(height: 30),
 
             const Text('Fecha', style: TextStyle(color: Colors.amber, fontSize: 16)),
-            TextButton(
+            TextButton.icon(
               onPressed: () => _seleccionarFecha(context),
-              child: Text(fechaTexto, style: const TextStyle(color: Colors.white70)),
+              icon: const Icon(Icons.calendar_today, color: Colors.white70),
+              label: Text(fechaTexto, style: const TextStyle(color: Colors.white70)),
             ),
 
             const SizedBox(height: 20),
 
             const Text('Hora', style: TextStyle(color: Colors.amber, fontSize: 16)),
-            TextButton(
+            TextButton.icon(
               onPressed: () => _seleccionarHora(context),
-              child: Text(horaTexto, style: const TextStyle(color: Colors.white70)),
+              icon: const Icon(Icons.access_time, color: Colors.white70),
+              label: Text(horaTexto, style: const TextStyle(color: Colors.white70)),
             ),
 
             const Spacer(),

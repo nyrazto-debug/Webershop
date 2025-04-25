@@ -13,50 +13,57 @@ class CitasTienda extends StatelessWidget {
       backgroundColor: Colors.black,
       appBar: AppBar(
         title: const Text('Citas Agendadas'),
-        backgroundColor: Colors.amber[700],
+        backgroundColor: Colors.amber,
         foregroundColor: Colors.black,
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
             .collection('citas')
             .where('tiendaId', isEqualTo: uid)
-            .orderBy('fecha', descending: true)
+            .orderBy('fecha', descending: false)
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: Colors.amber));
+            return const Center(
+              child: CircularProgressIndicator(color: Colors.amber),
+            );
           }
 
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return const Center(
-              child: Text('No hay citas registradas.', style: TextStyle(color: Colors.white70)),
+              child: Text(
+                'No hay citas registradas.',
+                style: TextStyle(color: Colors.white70),
+              ),
             );
           }
 
           final citas = snapshot.data!.docs;
 
           return ListView.builder(
+            padding: const EdgeInsets.all(16),
             itemCount: citas.length,
             itemBuilder: (context, index) {
               final cita = citas[index].data() as Map<String, dynamic>;
 
               return Card(
                 color: Colors.grey[900],
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                margin: const EdgeInsets.only(bottom: 12),
                 child: ListTile(
                   title: Text(
-                    'Cliente: ${cita['clienteNombre'] ?? 'Sin nombre'}',
-                    style: const TextStyle(color: Colors.white),
+                    cita['servicio'] ?? 'Servicio no especificado',
+                    style: const TextStyle(color: Colors.white, fontSize: 18),
                   ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Servicio: ${cita['servicio']}', style: const TextStyle(color: Colors.white70)),
-                      Text('Fecha: ${cita['fecha']}', style: const TextStyle(color: Colors.white70)),
-                      Text('Hora: ${cita['hora']}', style: const TextStyle(color: Colors.white70)),
-                    ],
+                  subtitle: Text(
+                    'Cliente: ${cita['clienteNombre'] ?? 'Sin nombre'}\n'
+                    'Empleado: ${cita['empleadoNombre'] ?? 'No asignado'}\n'
+                    'Fecha: ${cita['fecha']} - Hora: ${cita['hora']}',
+                    style: const TextStyle(color: Colors.white70),
                   ),
-                  isThreeLine: true,
+                  trailing: Text(
+                    'L${(cita['precio'] ?? 0).toString()}',
+                    style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold),
+                  ),
                 ),
               );
             },

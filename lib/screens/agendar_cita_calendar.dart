@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -98,13 +99,51 @@ class _AgendarCitaCalendarScreenState
   void _agendarCita() async {
     if (_horaSeleccionada == null) return;
 
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final clienteDoc = await FirebaseFirestore.instance
+        .collection('clientes')
+        .doc(user.uid)
+        .get();
+    final clienteNombre = clienteDoc.data()?['nombre'] ?? 'Cliente';
+
+    final tiendaDoc = await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(widget.tiendaId)
+        .get();
+    final tiendaNombre = tiendaDoc.data()?['nombre'] ?? 'Tienda';
+
+    final empleadoDoc = await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(widget.tiendaId)
+        .collection('empleados')
+        .doc(widget.empleadoId)
+        .get();
+    final empleadoNombre = empleadoDoc.data()?['nombre'] ?? 'Empleado';
+
+    final servicioDoc = await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(widget.tiendaId)
+        .collection('servicios')
+        .where('nombre', isEqualTo: widget.servicio)
+        .limit(1)
+        .get();
+    final precio = servicioDoc.docs.first.data()['precio'] ?? 0;
+
     await FirebaseFirestore.instance.collection('citas').add({
       'tiendaId': widget.tiendaId,
+      'tiendaNombre': tiendaNombre,
       'empleadoId': widget.empleadoId,
+      'empleadoNombre': empleadoNombre,
+      'clienteId': user.uid,
+      'clienteNombre': clienteNombre,
       'servicio': widget.servicio,
       'fecha': DateFormat('yyyy-MM-dd').format(_fechaSeleccionada),
       'hora': _horaSeleccionada,
       'duracion': widget.duracion,
+      'precio': precio,
+      'estado': 'Activa',
     });
 
     ScaffoldMessenger.of(context).showSnackBar(

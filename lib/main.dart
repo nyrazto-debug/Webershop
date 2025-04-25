@@ -10,11 +10,11 @@ import 'screens/pantalla_categorias_tienda.dart';
 import 'screens/citas_tienda.dart';
 import 'screens/carrito_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/recuperar.dart';
+import 'screens/recuperar_password_screen.dart'; // ✅ Ruta actualizada y clara
 import 'screens/perfil_cliente_screen.dart';
 import 'screens/citas_cliente_screen.dart';
 import 'screens/gestion_tienda.dart';
-import 'screens/perfil_tienda_publico.dart'; // ✅ Import del perfil público de tienda
+import 'screens/perfil_tienda_publico.dart'; // ✅ Perfil público de tienda
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,10 +49,10 @@ class WbershopApp extends StatelessWidget {
         '/citas-tienda': (context) => const CitasTienda(),
         '/carrito': (context) => CarritoScreen(),
         '/login': (context) => const LoginScreen(),
-        '/recuperar': (context) => const RecuperarPasswordScreen(),
+        '/recuperar': (context) => const RecuperarContrasenaScreen(), // ✅ Pantalla de recuperación real
         '/citas-cliente': (context) => const CitasClienteScreen(),
         '/gestion-tienda': (context) => const GestionTiendaScreen(),
-        // ❌ No se agrega '/perfil-tienda-publico' aquí porque requiere un parámetro
+        // '/perfil-tienda-publico': no se define directamente porque necesita parámetro
       },
     );
   }

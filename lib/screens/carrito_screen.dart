@@ -15,11 +15,10 @@ class _CarritoScreenState extends State<CarritoScreen> {
   Future<List<Map<String, dynamic>>> obtenerCitas() async {
     if (user == null) return [];
 
-    final snapshot =
-        await FirebaseFirestore.instance
-            .collection('citas')
-            .where('clienteId', isEqualTo: user!.uid)
-            .get();
+    final snapshot = await FirebaseFirestore.instance
+        .collection('citas')
+        .where('clienteId', isEqualTo: user!.uid)
+        .get();
 
     return snapshot.docs.map((doc) {
       final data = doc.data();

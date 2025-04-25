@@ -20,26 +20,20 @@ class LoginScreen extends StatelessWidget {
       final tiendaDoc = await firestore.collection('tiendas').doc(uid).get();
       if (tiendaDoc.exists) {
         if (!context.mounted) return;
-        Future.microtask(() {
-          Navigator.pushReplacementNamed(context, '/perfil-tienda');
-        });
+        Navigator.pushNamedAndRemoveUntil(context, '/perfil-tienda', (route) => false);
         return;
       }
 
       final clienteDoc = await firestore.collection('clientes').doc(uid).get();
       if (clienteDoc.exists) {
         if (!context.mounted) return;
-        Future.microtask(() {
-          Navigator.pushReplacementNamed(context, '/home');
-        });
+        Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
         return;
       }
 
       // No tiene perfil registrado
       if (!context.mounted) return;
-      Future.microtask(() {
-        Navigator.pushReplacementNamed(context, '/seleccion-rol');
-      });
+      Navigator.pushNamedAndRemoveUntil(context, '/seleccion-rol', (route) => false);
     }
 
     Future<void> loginUsuario() async {
