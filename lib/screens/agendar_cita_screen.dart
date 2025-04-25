@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:wbershop/services/notificacion_service.dart';
@@ -44,7 +45,6 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
     );
 
     if (hora != null && mounted) {
-      // Validar que la hora no sea pasada si la fecha es hoy
       final now = DateTime.now();
       final hoy = DateTime(now.year, now.month, now.day);
       if (_fechaSeleccionada != null && _fechaSeleccionada!.compareTo(hoy) == 0) {
@@ -83,6 +83,17 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
       return;
     }
 
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Debes iniciar sesión para agendar una cita.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     final fecha = DateFormat('yyyy-MM-dd').format(_fechaSeleccionada!);
     final hora = _horaSeleccionada!.format(context);
 
@@ -90,6 +101,7 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
       'fecha': fecha,
       'hora': hora,
       'servicio': widget.servicio,
+      'clienteId': user.uid,
       'creadoEn': FieldValue.serverTimestamp(),
     };
 
