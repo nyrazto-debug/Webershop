@@ -125,6 +125,10 @@ class PerfilTienda extends StatelessWidget {
                                         builder: (_) => AgendarCitaScreen(
                                           tiendaId: tiendaId,
                                           servicio: nombre,
+                                          empleadoId: 'empleadoTemporal', // temporal, reemplazar luego
+                                          empleadoNombre: 'Empleado Genérico',
+                                          precio: precio,
+                                          tiendaNombre: nombreTienda,
                                         ),
                                       ),
                                     );

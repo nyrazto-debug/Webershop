@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
-import 'servicios_empleado_screen.dart';
+import 'agendar_cita_calendar.dart'; // asegúrate de importar esto
 
 class DetalleTiendaScreen extends StatelessWidget {
   final String tiendaId;
@@ -91,7 +91,6 @@ class DetalleTiendaScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-
                 if (imagenes.isNotEmpty)
                   ImageSlideshow(
                     height: 180,
@@ -145,7 +144,7 @@ class DetalleTiendaScreen extends StatelessWidget {
                             return Card(
                               color: Colors.grey[900],
                               margin: const EdgeInsets.symmetric(vertical: 8),
-                              child: ListTile(
+                              child: ExpansionTile(
                                 leading: CircleAvatar(
                                   backgroundImage: fotoUrl.isNotEmpty
                                       ? NetworkImage(fotoUrl)
@@ -167,25 +166,77 @@ class DetalleTiendaScreen extends StatelessWidget {
                                     );
                                   }),
                                 ),
-                                trailing: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.amber,
-                                    foregroundColor: Colors.black,
-                                  ),
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => ServiciosEmpleadoScreen(
-                                          tiendaId: tiendaId,
-                                          empleadoId: empleadoId,
-                                          nombreEmpleado: nombreEmpleado,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                  child: const Text('Agendar'),
-                                ),
+                                children: [
+                                  StreamBuilder<QuerySnapshot>(
+                                    stream: FirebaseFirestore.instance
+                                        .collection('tiendas')
+                                        .doc(tiendaId)
+                                        .collection('servicios')
+                                        .where('empleadoId', isEqualTo: empleadoId)
+                                        .snapshots(),
+                                    builder: (context, serviciosSnapshot) {
+                                      if (!serviciosSnapshot.hasData) {
+                                        return const Center(child: CircularProgressIndicator());
+                                      }
+
+                                      final servicios = serviciosSnapshot.data!.docs;
+
+                                      if (servicios.isEmpty) {
+                                        return const Padding(
+                                          padding: EdgeInsets.all(12.0),
+                                          child: Text('No tiene servicios asignados.',
+                                              style: TextStyle(color: Colors.white70)),
+                                        );
+                                      }
+
+                                      return Column(
+                                        children: servicios.map((servicio) {
+                                          final data = servicio.data() as Map<String, dynamic>;
+                                          final nombreServicio = data['nombre'] ?? '';
+                                          final descripcion = data['descripcion'] ?? '';
+                                          final duracion = data['duracion'] ?? 30;
+                                          final precio = data['precio'] ?? 0;
+
+                                          return ListTile(
+                                            title: Text(nombreServicio,
+                                                style: const TextStyle(
+                                                    color: Colors.amber, fontWeight: FontWeight.bold)),
+                                            subtitle: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(descripcion, style: const TextStyle(color: Colors.white70)),
+                                                Text('Duración: $duracion min',
+                                                    style: const TextStyle(color: Colors.white70)),
+                                                Text('Precio: L$precio',
+                                                    style: const TextStyle(color: Colors.white70)),
+                                              ],
+                                            ),
+                                            trailing: ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: Colors.amber,
+                                                foregroundColor: Colors.black,
+                                              ),
+                                              onPressed: () {
+                                                Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                    builder: (_) => AgendarCitaCalendarScreen(
+                                                      tiendaId: tiendaId,
+                                                      empleadoId: empleadoId,
+                                                      servicio: nombreServicio,
+                                                      duracion: duracion,
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                              child: const Text('Agendar'),
+                                            ),
+                                          );
+                                        }).toList(),
+                                      );
+                                    },
+                                  )
+                                ],
                               ),
                             );
                           },

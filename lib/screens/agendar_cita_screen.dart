@@ -7,11 +7,19 @@ import 'package:wbershop/services/notificacion_service.dart';
 class AgendarCitaScreen extends StatefulWidget {
   final String tiendaId;
   final String servicio;
+  final String empleadoId;
+  final String empleadoNombre;
+  final double precio;
+  final String tiendaNombre;
 
   const AgendarCitaScreen({
     super.key,
     required this.tiendaId,
     required this.servicio,
+    required this.empleadoId,
+    required this.empleadoNombre,
+    required this.precio,
+    required this.tiendaNombre,
   });
 
   @override
@@ -103,17 +111,20 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
       'hora': hora,
       'servicio': widget.servicio,
       'clienteId': user.uid,
+      'clienteNombre': user.displayName ?? '',
+      'empleadoId': widget.empleadoId,
+      'empleadoNombre': widget.empleadoNombre,
+      'tiendaId': widget.tiendaId,
+      'tiendaNombre': widget.tiendaNombre,
+      'precio': widget.precio,
+      'estado': 'pendiente',
       'creadoEn': FieldValue.serverTimestamp(),
     };
 
     try {
       setState(() => _guardando = true);
 
-      await FirebaseFirestore.instance
-          .collection('tiendas')
-          .doc(widget.tiendaId)
-          .collection('citas')
-          .add(cita);
+      await FirebaseFirestore.instance.collection('citas').add(cita);
 
       await NotificacionService.enviarNotificacion(
         tiendaId: widget.tiendaId,

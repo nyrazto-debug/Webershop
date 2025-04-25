@@ -143,7 +143,8 @@ class _AgendarCitaCalendarScreenState
       'hora': _horaSeleccionada,
       'duracion': widget.duracion,
       'precio': precio,
-      'estado': 'Activa',
+      'estado': 'pendiente',
+      'creadoEn': FieldValue.serverTimestamp(),
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
