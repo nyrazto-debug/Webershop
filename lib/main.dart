@@ -14,7 +14,6 @@ import 'screens/recuperar.dart';
 import 'screens/perfil_cliente_screen.dart';
 import 'screens/citas_cliente_screen.dart';
 import 'screens/gestion_tienda.dart';
-import 'screens/subir_imagenes_tienda_screen.dart'; // ✅ Import de la nueva pantalla
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,7 +51,7 @@ class WbershopApp extends StatelessWidget {
         '/recuperar': (context) => const RecuperarPasswordScreen(),
         '/citas-cliente': (context) => const CitasClienteScreen(),
         '/gestion-tienda': (context) => const GestionTiendaScreen(),
-        '/subir-imagenes': (context) => SubirImagenesTiendaScreen(tiendaId: ''), // 👈 Aquí puedes pasar el ID dinámico si lo usas con push
+        // ❌ Eliminamos la ruta fija de '/subir-imagenes' porque necesita un parámetro
       },
     );
   }
