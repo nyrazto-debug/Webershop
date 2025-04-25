@@ -15,33 +15,30 @@ class _CarritoScreenState extends State<CarritoScreen> {
   Future<List<Map<String, dynamic>>> obtenerCitas() async {
     if (user == null) return [];
 
-    List<Map<String, dynamic>> citasCliente = [];
+    // Buscar en subcolección 'citas' del empleado
+    final tiendaSnapshot = await FirebaseFirestore.instance.collection('tiendas').get();
+    List<Map<String, dynamic>> citas = [];
 
-    final tiendasSnapshot = await FirebaseFirestore.instance.collection('tiendas').get();
-
-    for (var tiendaDoc in tiendasSnapshot.docs) {
-      final tiendaId = tiendaDoc.id;
+    for (var tienda in tiendaSnapshot.docs) {
       final empleadosSnapshot = await FirebaseFirestore.instance
           .collection('tiendas')
-          .doc(tiendaId)
+          .doc(tienda.id)
           .collection('empleados')
           .get();
 
-      for (var empleadoDoc in empleadosSnapshot.docs) {
-        final empleadoId = empleadoDoc.id;
-
+      for (var empleado in empleadosSnapshot.docs) {
         final citasSnapshot = await FirebaseFirestore.instance
             .collection('tiendas')
-            .doc(tiendaId)
+            .doc(tienda.id)
             .collection('empleados')
-            .doc(empleadoId)
+            .doc(empleado.id)
             .collection('citas')
             .where('clienteId', isEqualTo: user!.uid)
             .get();
 
-        for (var citaDoc in citasSnapshot.docs) {
-          final data = citaDoc.data();
-          citasCliente.add({
+        for (var cita in citasSnapshot.docs) {
+          final data = cita.data();
+          citas.add({
             'servicio': data['servicio'] ?? '',
             'tiendaNombre': data['tiendaNombre'] ?? '',
             'empleadoNombre': data['empleadoNombre'] ?? '',
@@ -53,7 +50,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
       }
     }
 
-    return citasCliente;
+    return citas;
   }
 
   @override
@@ -81,16 +78,13 @@ class _CarritoScreenState extends State<CarritoScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.shopping_cart_outlined, size: 100, color: Colors.amber.withOpacity(0.6)),
+                  const Icon(Icons.shopping_cart_outlined,
+                      color: Colors.amber, size: 80),
                   const SizedBox(height: 20),
                   const Text(
-                    'Tu carrito está vacío',
-                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Agenda tu cita y ahorra tiempo ya',
+                    'Carrito vacío - No hay citas agendadas',
                     style: TextStyle(color: Colors.white70, fontSize: 16),
+                    textAlign: TextAlign.center,
                   ),
                 ],
               ),
@@ -99,7 +93,8 @@ class _CarritoScreenState extends State<CarritoScreen> {
 
           double total = 0;
           for (var cita in citas) {
-            final precio = (cita['precio'] is num) ? cita['precio'].toDouble() : 0.0;
+            final precio =
+                (cita['precio'] is num) ? cita['precio'].toDouble() : 0.0;
             total += precio;
           }
 
