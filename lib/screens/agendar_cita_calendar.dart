@@ -2,13 +2,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:wbershop/services/notificacion_service.dart'; // Asegúrate de tener este servicio implementado
+import 'package:wbershop/services/notificacion_service.dart';
 
 class AgendarCitaCalendarScreen extends StatefulWidget {
   final String tiendaId;
   final String empleadoId;
   final String servicio;
-  final int duracion; // en minutos
+  final int duracion;
 
   const AgendarCitaCalendarScreen({
     super.key,
@@ -23,8 +23,7 @@ class AgendarCitaCalendarScreen extends StatefulWidget {
       _AgendarCitaCalendarScreenState();
 }
 
-class _AgendarCitaCalendarScreenState
-    extends State<AgendarCitaCalendarScreen> {
+class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
   DateTime _fechaSeleccionada = DateTime.now();
   List<String> _horasDisponibles = [];
   String? _horaSeleccionada;
@@ -75,14 +74,15 @@ class _AgendarCitaCalendarScreenState
     final horaFin = format.parse(fin);
 
     final citasSnapshot = await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(widget.tiendaId)
+        .collection('empleados')
+        .doc(widget.empleadoId)
         .collection('citas')
-        .where('empleadoId', isEqualTo: widget.empleadoId)
-        .where('fecha',
-            isEqualTo: DateFormat('yyyy-MM-dd').format(_fechaSeleccionada))
+        .where('fecha', isEqualTo: DateFormat('yyyy-MM-dd').format(_fechaSeleccionada))
         .get();
 
-    final horasOcupadas =
-        citasSnapshot.docs.map((doc) => doc['hora'] as String).toSet();
+    final horasOcupadas = citasSnapshot.docs.map((doc) => doc['hora'] as String).toSet();
 
     List<String> disponibles = [];
     DateTime actual = horaInicio;
@@ -146,7 +146,7 @@ class _AgendarCitaCalendarScreenState
 
     final precio = servicioDoc.docs.first.data()['precio'] ?? 0;
 
-    await FirebaseFirestore.instance.collection('citas').add({
+    final cita = {
       'tiendaId': widget.tiendaId,
       'tiendaNombre': tiendaNombre,
       'empleadoId': widget.empleadoId,
@@ -160,12 +160,20 @@ class _AgendarCitaCalendarScreenState
       'precio': precio,
       'estado': 'pendiente',
       'creadoEn': FieldValue.serverTimestamp(),
-    });
+    };
+
+    await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(widget.tiendaId)
+        .collection('empleados')
+        .doc(widget.empleadoId)
+        .collection('citas')
+        .add(cita);
 
     await NotificacionService.enviarNotificacion(
       tiendaId: widget.tiendaId,
       mensaje:
-          'Nueva cita agendada: $clienteNombre ha reservado "$widget.servicio" para el ${DateFormat('yyyy-MM-dd').format(_fechaSeleccionada)} a las $_horaSeleccionada.',
+          'Nueva cita agendada: $clienteNombre ha reservado "${widget.servicio}" para el ${DateFormat('yyyy-MM-dd').format(_fechaSeleccionada)} a las $_horaSeleccionada.',
     );
 
     if (!mounted) return;
@@ -216,8 +224,7 @@ class _AgendarCitaCalendarScreenState
                 return ChoiceChip(
                   label: Text(hora),
                   selected: esSeleccionada,
-                  onSelected: (_) =>
-                      setState(() => _horaSeleccionada = hora),
+                  onSelected: (_) => setState(() => _horaSeleccionada = hora),
                   selectedColor: Colors.amber,
                   labelStyle: TextStyle(
                       color: esSeleccionada ? Colors.black : Colors.white),
