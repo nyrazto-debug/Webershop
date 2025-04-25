@@ -14,6 +14,7 @@ import 'screens/recuperar.dart';
 import 'screens/perfil_cliente_screen.dart';
 import 'screens/citas_cliente_screen.dart';
 import 'screens/gestion_tienda.dart';
+import 'screens/perfil_tienda_publico.dart'; // ✅ Import del perfil público de tienda
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +52,7 @@ class WbershopApp extends StatelessWidget {
         '/recuperar': (context) => const RecuperarPasswordScreen(),
         '/citas-cliente': (context) => const CitasClienteScreen(),
         '/gestion-tienda': (context) => const GestionTiendaScreen(),
-        // ❌ Eliminamos la ruta fija de '/subir-imagenes' porque necesita un parámetro
+        // ❌ No se agrega '/perfil-tienda-publico' aquí porque requiere un parámetro
       },
     );
   }

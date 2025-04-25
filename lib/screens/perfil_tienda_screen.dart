@@ -17,13 +17,13 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
   User? user;
   bool cargando = true;
   String? logoUrl;
-  int notificaciones = 0;
+  List<Map<String, dynamic>> nuevasCitas = [];
 
   @override
   void initState() {
     super.initState();
     obtenerDatosTienda();
-    contarNotificaciones();
+    verificarNuevasCitas();
   }
 
   Future<void> obtenerDatosTienda() async {
@@ -32,7 +32,6 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
       if (user == null) return;
 
       final doc = await FirebaseFirestore.instance.collection('tiendas').doc(user!.uid).get();
-
       if (!mounted) return;
 
       if (doc.exists) {
@@ -54,17 +53,32 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
     }
   }
 
-  Future<void> contarNotificaciones() async {
-    if (user == null) return;
-    final snapshot = await FirebaseFirestore.instance
-        .collection('citas')
-        .where('tiendaId', isEqualTo: user!.uid)
-        .where('estado', isEqualTo: 'pendiente')
-        .get();
+  Future<void> verificarNuevasCitas() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
 
-    if (!mounted) return;
+    final empleados = await FirebaseFirestore.instance.collection('tiendas').doc(uid).collection('empleados').get();
+
+    List<Map<String, dynamic>> citas = [];
+
+    for (final emp in empleados.docs) {
+      final citasSnapshot = await FirebaseFirestore.instance
+          .collection('tiendas')
+          .doc(uid)
+          .collection('empleados')
+          .doc(emp.id)
+          .collection('citas')
+          .orderBy('fecha', descending: true)
+          .limit(1)
+          .get();
+
+      for (final cita in citasSnapshot.docs) {
+        citas.add(cita.data());
+      }
+    }
+
     setState(() {
-      notificaciones = snapshot.docs.length;
+      nuevasCitas = citas;
     });
   }
 
@@ -103,14 +117,24 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
     final horario = tiendaData?['horario'] as Map<String, dynamic>?;
 
     final dias = [
-      'Lunes',
-      'Martes',
-      'Miércoles',
-      'Jueves',
-      'Viernes',
-      'Sábado',
-      'Domingo',
+      'lunes',
+      'martes',
+      'miércoles',
+      'jueves',
+      'viernes',
+      'sábado',
+      'domingo',
     ];
+
+    final diasCapitalizados = {
+      'lunes': 'Lunes',
+      'martes': 'Martes',
+      'miércoles': 'Miércoles',
+      'jueves': 'Jueves',
+      'viernes': 'Viernes',
+      'sábado': 'Sábado',
+      'domingo': 'Domingo',
+    };
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -124,27 +148,41 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
               IconButton(
                 icon: const Icon(Icons.notifications),
                 onPressed: () {
-                  // Aquí podrías navegar a una pantalla de notificaciones o citas pendientes
-                  Navigator.pushNamed(context, '/citas-tienda');
+                  if (nuevasCitas.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('No hay citas registradas')),
+                    );
+                  } else {
+                    showDialog(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: const Text('Últimas citas'),
+                        content: SizedBox(
+                          width: double.maxFinite,
+                          child: ListView(
+                            shrinkWrap: true,
+                            children: nuevasCitas.map((cita) {
+                              return ListTile(
+                                title: Text(cita['servicio'] ?? 'Servicio'),
+                                subtitle: Text(
+                                  'Fecha: ${cita['fecha']}\nHora: ${cita['hora']}',
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
                 },
               ),
-              if (notificaciones > 0)
+              if (nuevasCitas.isNotEmpty)
                 Positioned(
-                  right: 10,
-                  top: 10,
+                  right: 11,
+                  top: 11,
                   child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      '$notificaciones',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                      ),
-                    ),
+                    padding: const EdgeInsets.all(5),
+                    decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
                   ),
                 ),
             ],
@@ -192,11 +230,15 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
             if (horario != null)
               ...dias.map((dia) {
                 final datosDia = horario[dia];
-                if (datosDia != null && datosDia['inicio'] != null && datosDia['fin'] != null) {
+                final capitalizado = diasCapitalizados[dia]!;
+                if (datosDia != null &&
+                    datosDia['disponible'] == true &&
+                    datosDia['inicio'] != null &&
+                    datosDia['fin'] != null) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      '$dia: ${datosDia['inicio']} - ${datosDia['fin']}',
+                      '$capitalizado: ${datosDia['inicio']} - ${datosDia['fin']}',
                       style: const TextStyle(color: Colors.white),
                     ),
                   );
@@ -204,7 +246,7 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      '$dia: No disponible',
+                      '$capitalizado: No disponible',
                       style: const TextStyle(color: Colors.white70),
                     ),
                   );

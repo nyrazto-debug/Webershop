@@ -15,15 +15,22 @@ class _CarritoScreenState extends State<CarritoScreen> {
   Future<List<Map<String, dynamic>>> obtenerCitas() async {
     if (user == null) return [];
 
-    final snapshot = await FirebaseFirestore.instance
-        .collection('citas')
-        .where('clienteId', isEqualTo: user!.uid)
-        .get();
+    final snapshot =
+        await FirebaseFirestore.instance
+            .collection('citas')
+            .where('clienteId', isEqualTo: user!.uid)
+            .get();
 
     return snapshot.docs.map((doc) {
       final data = doc.data();
-      data['id'] = doc.id;
-      return data;
+      return {
+        'servicio': data['servicio'] ?? '',
+        'tiendaNombre': data['tiendaNombre'] ?? '',
+        'empleadoNombre': data['empleadoNombre'] ?? '',
+        'fecha': data['fecha'] ?? '',
+        'hora': data['hora'] ?? '',
+        'precio': data['precio'] ?? 0,
+      };
     }).toList();
   }
 
@@ -40,65 +47,88 @@ class _CarritoScreenState extends State<CarritoScreen> {
         future: obtenerCitas(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: Colors.amber));
+            return const Center(
+              child: CircularProgressIndicator(color: Colors.amber),
+            );
           }
 
-          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          final citas = snapshot.data ?? [];
+
+          if (citas.isEmpty) {
             return const Center(
               child: Text(
-                'Agendar cita - Carrito vacío',
+                'Carrito vacío - No hay citas agendadas',
                 style: TextStyle(color: Colors.white70),
               ),
             );
           }
 
-          final citas = snapshot.data!;
           double total = 0;
           for (var cita in citas) {
-            final precio = double.tryParse(cita['precio'].toString()) ?? 0;
+            final precio =
+                (cita['precio'] is num) ? cita['precio'].toDouble() : 0.0;
             total += precio;
           }
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
+          return Column(
             children: [
-              ...citas.map((cita) => Card(
-                    color: Colors.grey[900],
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${cita['tiendaNombre'] ?? 'Tienda'} - ${cita['empleadoNombre'] ?? 'Empleado'}',
-                            style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: citas.length,
+                  itemBuilder: (context, index) {
+                    final cita = citas[index];
+                    return Card(
+                      color: Colors.grey[900],
+                      margin: const EdgeInsets.only(bottom: 12),
+                      child: ListTile(
+                        title: Text(
+                          cita['servicio'],
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Servicio: ${cita['servicio']}',
-                            style: const TextStyle(color: Colors.white),
+                        ),
+                        subtitle: Text(
+                          '${cita['tiendaNombre']} | ${cita['empleadoNombre']}\n'
+                          'Fecha: ${cita['fecha']} - Hora: ${cita['hora']}',
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                        trailing: Text(
+                          'L${cita['precio'].toString()}',
+                          style: const TextStyle(
+                            color: Colors.amber,
+                            fontWeight: FontWeight.bold,
                           ),
-                          Text(
-                            'Fecha: ${cita['fecha']}',
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                          Text(
-                            'Hora: ${cita['hora']}',
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                          Text(
-                            'Precio: L${cita['precio']}',
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                        ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                  horizontal: 24,
+                ),
+                color: Colors.grey[850],
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Total a pagar:',
+                      style: TextStyle(color: Colors.white, fontSize: 18),
+                    ),
+                    Text(
+                      'L${total.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        color: Colors.amber,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  )),
-              const SizedBox(height: 20),
-              Text(
-                'Total a pagar: L$total',
-                textAlign: TextAlign.end,
-                style: const TextStyle(color: Colors.amber, fontSize: 18, fontWeight: FontWeight.bold),
+                  ],
+                ),
               ),
             ],
           );
