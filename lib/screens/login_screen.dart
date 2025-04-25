@@ -12,9 +12,20 @@ class LoginScreen extends StatelessWidget {
     final TextEditingController passwordController = TextEditingController();
 
     Future<void> redirigirSegunRol(BuildContext context) async {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
+      final user = FirebaseAuth.instance.currentUser;
 
+      if (user == null) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Error inesperado: el usuario no está autenticado.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      final uid = user.uid;
       final firestore = FirebaseFirestore.instance;
 
       final tiendaDoc = await firestore.collection('tiendas').doc(uid).get();
@@ -31,7 +42,6 @@ class LoginScreen extends StatelessWidget {
         return;
       }
 
-      // No tiene perfil registrado
       if (!context.mounted) return;
       Navigator.pushNamedAndRemoveUntil(context, '/seleccion-rol', (route) => false);
     }
@@ -44,10 +54,23 @@ class LoginScreen extends StatelessWidget {
         );
         if (!context.mounted) return;
         await redirigirSegunRol(context);
+      } on FirebaseAuthException catch (e) {
+        String mensajeError = 'Error al iniciar sesión.';
+        if (e.code == 'user-not-found') {
+          mensajeError = 'No se encontró un usuario con ese correo.';
+        } else if (e.code == 'wrong-password') {
+          mensajeError = 'La contraseña es incorrecta.';
+        } else if (e.code == 'invalid-email') {
+          mensajeError = 'El correo electrónico no es válido.';
+        }
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(mensajeError), backgroundColor: Colors.red),
+        );
       } catch (e) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al iniciar sesión: $e')),
+          SnackBar(content: Text('Error inesperado: $e')),
         );
       }
     }
