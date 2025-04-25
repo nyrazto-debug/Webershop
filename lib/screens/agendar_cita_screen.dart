@@ -21,6 +21,7 @@ class AgendarCitaScreen extends StatefulWidget {
 class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
   DateTime? _fechaSeleccionada;
   TimeOfDay? _horaSeleccionada;
+  bool _guardando = false;
 
   Future<void> _seleccionarFecha(BuildContext context) async {
     final DateTime? fecha = await showDatePicker(
@@ -106,6 +107,8 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
     };
 
     try {
+      setState(() => _guardando = true);
+
       await FirebaseFirestore.instance
           .collection('tiendas')
           .doc(widget.tiendaId)
@@ -117,24 +120,24 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
         mensaje: 'Nueva cita agendada para el servicio "${widget.servicio}" el $fecha a las $hora.',
       );
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Cita agendada exitosamente'),
-            backgroundColor: Colors.green,
-          ),
-        );
-        Navigator.pop(context);
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cita agendada exitosamente'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pop(context);
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error al agendar la cita: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error al agendar la cita: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _guardando = false);
     }
   }
 
@@ -181,17 +184,19 @@ class _AgendarCitaScreenState extends State<AgendarCitaScreen> {
 
             const Spacer(),
 
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _guardarCita,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.amber,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                child: const Text('Confirmar cita', style: TextStyle(color: Colors.black)),
-              ),
-            )
+            _guardando
+                ? const Center(child: CircularProgressIndicator(color: Colors.amber))
+                : SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _guardarCita,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.amber,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: const Text('Confirmar cita', style: TextStyle(color: Colors.black)),
+                    ),
+                  ),
           ],
         ),
       ),

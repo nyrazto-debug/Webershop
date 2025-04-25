@@ -27,30 +27,32 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
 
   Future<void> verificarUsuario() async {
     try {
-      user = FirebaseAuth.instance.currentUser;
-
-      if (user != null) {
-        final doc = await FirebaseFirestore.instance.collection('clientes').doc(user!.uid).get();
-        debugPrint('📄 Datos obtenidos del cliente: ${doc.data()}');
-
+      final currentUser = FirebaseAuth.instance.currentUser;
+      if (currentUser == null) {
         if (!mounted) return;
+        Navigator.pushReplacementNamed(context, '/login');
+        return;
+      }
 
-        if (doc.exists) {
-          final data = doc.data();
-          if (data != null) {
-            setState(() {
-              datosUsuario = data;
-              telefonoController.text = data['telefono'] ?? '';
-              fotoUrl = data['fotoUrl'];
-              cargando = false;
-            });
-          }
-        } else {
-          await FirebaseAuth.instance.signOut();
-          if (!mounted) return;
-          Navigator.pushReplacementNamed(context, '/login');
+      user = currentUser;
+
+      final doc = await FirebaseFirestore.instance.collection('clientes').doc(user!.uid).get();
+      debugPrint('📄 Datos obtenidos del cliente: ${doc.data()}');
+
+      if (!mounted) return;
+
+      if (doc.exists) {
+        final data = doc.data();
+        if (data != null) {
+          setState(() {
+            datosUsuario = data;
+            telefonoController.text = data['telefono'] ?? '';
+            fotoUrl = data['fotoUrl'];
+            cargando = false;
+          });
         }
       } else {
+        await FirebaseAuth.instance.signOut();
         if (!mounted) return;
         Navigator.pushReplacementNamed(context, '/login');
       }
@@ -65,11 +67,12 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
 
   Future<void> guardarTelefono() async {
     final nuevoNumero = telefonoController.text.trim();
+    final currentUser = FirebaseAuth.instance.currentUser;
 
-    if (nuevoNumero.isNotEmpty && user != null) {
+    if (nuevoNumero.isNotEmpty && currentUser != null) {
       await FirebaseFirestore.instance
           .collection('clientes')
-          .doc(user!.uid)
+          .doc(currentUser.uid)
           .update({'telefono': nuevoNumero});
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -81,14 +84,15 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
   Future<void> subirFoto() async {
     final picker = ImagePicker();
     final imagen = await picker.pickImage(source: ImageSource.gallery);
+    final currentUser = FirebaseAuth.instance.currentUser;
 
-    if (imagen == null || user == null) return;
+    if (imagen == null || currentUser == null) return;
 
-    final referencia = FirebaseStorage.instance.ref().child('fotos_perfil/${user!.uid}.jpg');
+    final referencia = FirebaseStorage.instance.ref().child('fotos_perfil/${currentUser.uid}.jpg');
     await referencia.putFile(File(imagen.path));
     final urlDescarga = await referencia.getDownloadURL();
 
-    await FirebaseFirestore.instance.collection('clientes').doc(user!.uid).update({'fotoUrl': urlDescarga});
+    await FirebaseFirestore.instance.collection('clientes').doc(currentUser.uid).update({'fotoUrl': urlDescarga});
 
     setState(() {
       fotoUrl = urlDescarga;

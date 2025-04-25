@@ -19,9 +19,10 @@ class _LoginScreenState extends State<LoginScreen> {
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Error inesperado: sesión no válida.'),
+          content: Text('Error de autenticación. Intenta nuevamente.'),
           backgroundColor: Colors.red,
         ),
       );
@@ -31,22 +32,32 @@ class _LoginScreenState extends State<LoginScreen> {
     final uid = user.uid;
     final firestore = FirebaseFirestore.instance;
 
-    final tiendaDoc = await firestore.collection('tiendas').doc(uid).get();
-    if (tiendaDoc.exists) {
-      if (!context.mounted) return;
-      Navigator.pushNamedAndRemoveUntil(context, '/perfil-tienda', (route) => false);
-      return;
-    }
+    try {
+      final tiendaDoc = await firestore.collection('tiendas').doc(uid).get();
+      if (tiendaDoc.exists) {
+        if (!context.mounted) return;
+        Navigator.pushNamedAndRemoveUntil(context, '/perfil-tienda', (route) => false);
+        return;
+      }
 
-    final clienteDoc = await firestore.collection('clientes').doc(uid).get();
-    if (clienteDoc.exists) {
-      if (!context.mounted) return;
-      Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
-      return;
-    }
+      final clienteDoc = await firestore.collection('clientes').doc(uid).get();
+      if (clienteDoc.exists) {
+        if (!context.mounted) return;
+        Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+        return;
+      }
 
-    if (!context.mounted) return;
-    Navigator.pushNamedAndRemoveUntil(context, '/seleccion-rol', (route) => false);
+      if (!context.mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, '/seleccion-rol', (route) => false);
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error al detectar rol: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   Future<void> loginUsuario() async {
@@ -60,7 +71,6 @@ class _LoginScreenState extends State<LoginScreen> {
       await Future.delayed(const Duration(milliseconds: 300));
 
       final user = FirebaseAuth.instance.currentUser;
-
       if (user == null) {
         setState(() => _loading = false);
         if (!context.mounted) return;
