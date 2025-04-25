@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import '../screens/agendar_cita_screen.dart';
+import 'agendar_cita_calendar.dart';
 
 class PerfilTienda extends StatelessWidget {
   final String tiendaId;
@@ -94,6 +94,7 @@ class PerfilTienda extends StatelessWidget {
                         final nombre = data['nombre'] ?? 'Sin nombre';
                         final descripcion = data['descripcion'] ?? '';
                         final precio = (data['precio'] is num) ? data['precio'].toDouble() : 0.0;
+                        final duracion = data['duracion'] ?? 30;
 
                         return Container(
                           margin: const EdgeInsets.only(bottom: 12),
@@ -112,7 +113,7 @@ class PerfilTienda extends StatelessWidget {
                               const SizedBox(height: 6),
                               Text(descripcion, style: const TextStyle(color: Colors.white70)),
                               const SizedBox(height: 6),
-                              Text('\$${precio.toStringAsFixed(2)}',
+                              Text('L${precio.toStringAsFixed(2)}',
                                   style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold)),
                               const SizedBox(height: 10),
                               Align(
@@ -122,13 +123,11 @@ class PerfilTienda extends StatelessWidget {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => AgendarCitaScreen(
+                                        builder: (_) => AgendarCitaCalendarScreen(
                                           tiendaId: tiendaId,
+                                          empleadoId: 'empleadoTemporal', // <- debes reemplazarlo si tienes uno válido
                                           servicio: nombre,
-                                          empleadoId: 'empleadoTemporal', // temporal, reemplazar luego
-                                          empleadoNombre: 'Empleado Genérico',
-                                          precio: precio,
-                                          tiendaNombre: nombreTienda,
+                                          duracion: duracion,
                                         ),
                                       ),
                                     );

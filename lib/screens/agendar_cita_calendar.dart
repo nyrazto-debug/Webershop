@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:wbershop/services/notificacion_service.dart'; // Asegúrate de tener este servicio implementado
 
 class AgendarCitaCalendarScreen extends StatefulWidget {
   final String tiendaId;
@@ -100,7 +101,12 @@ class _AgendarCitaCalendarScreenState
     if (_horaSeleccionada == null) return;
 
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Debes iniciar sesión.")),
+      );
+      return;
+    }
 
     final clienteDoc = await FirebaseFirestore.instance
         .collection('clientes')
@@ -126,9 +132,18 @@ class _AgendarCitaCalendarScreenState
         .collection('tiendas')
         .doc(widget.tiendaId)
         .collection('servicios')
+        .where('empleadoId', isEqualTo: widget.empleadoId)
         .where('nombre', isEqualTo: widget.servicio)
         .limit(1)
         .get();
+
+    if (servicioDoc.docs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Servicio no encontrado.")),
+      );
+      return;
+    }
+
     final precio = servicioDoc.docs.first.data()['precio'] ?? 0;
 
     await FirebaseFirestore.instance.collection('citas').add({
@@ -146,6 +161,14 @@ class _AgendarCitaCalendarScreenState
       'estado': 'pendiente',
       'creadoEn': FieldValue.serverTimestamp(),
     });
+
+    await NotificacionService.enviarNotificacion(
+      tiendaId: widget.tiendaId,
+      mensaje:
+          'Nueva cita agendada: $clienteNombre ha reservado "$widget.servicio" para el ${DateFormat('yyyy-MM-dd').format(_fechaSeleccionada)} a las $_horaSeleccionada.',
+    );
+
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text("Cita agendada con éxito")),
