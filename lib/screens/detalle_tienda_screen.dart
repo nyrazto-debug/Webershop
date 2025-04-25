@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
-import 'agendar_cita_calendar.dart'; // asegúrate de importar esto
+import 'agendar_cita_calendar.dart';
 
 class DetalleTiendaScreen extends StatelessWidget {
   final String tiendaId;
@@ -171,8 +171,9 @@ class DetalleTiendaScreen extends StatelessWidget {
                                     stream: FirebaseFirestore.instance
                                         .collection('tiendas')
                                         .doc(tiendaId)
+                                        .collection('empleados')
+                                        .doc(empleadoId)
                                         .collection('servicios')
-                                        .where('empleadoId', isEqualTo: empleadoId)
                                         .snapshots(),
                                     builder: (context, serviciosSnapshot) {
                                       if (!serviciosSnapshot.hasData) {
@@ -193,7 +194,6 @@ class DetalleTiendaScreen extends StatelessWidget {
                                         children: servicios.map((servicio) {
                                           final data = servicio.data() as Map<String, dynamic>;
                                           final nombreServicio = data['nombre'] ?? '';
-                                          final descripcion = data['descripcion'] ?? '';
                                           final duracion = data['duracion'] ?? 30;
                                           final precio = data['precio'] ?? 0;
 
@@ -204,7 +204,6 @@ class DetalleTiendaScreen extends StatelessWidget {
                                             subtitle: Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                Text(descripcion, style: const TextStyle(color: Colors.white70)),
                                                 Text('Duración: $duracion min',
                                                     style: const TextStyle(color: Colors.white70)),
                                                 Text('Precio: L$precio',
