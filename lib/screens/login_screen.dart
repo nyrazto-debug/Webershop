@@ -30,7 +30,7 @@ class LoginScreen extends StatelessWidget {
       if (clienteDoc.exists) {
         if (!context.mounted) return;
         Future.microtask(() {
-          Navigator.pushReplacementNamed(context, '/perfil-cliente');
+          Navigator.pushReplacementNamed(context, '/home');
         });
         return;
       }

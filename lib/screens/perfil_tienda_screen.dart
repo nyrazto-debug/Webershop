@@ -17,11 +17,13 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
   User? user;
   bool cargando = true;
   String? logoUrl;
+  int notificaciones = 0;
 
   @override
   void initState() {
     super.initState();
     obtenerDatosTienda();
+    contarNotificaciones();
   }
 
   Future<void> obtenerDatosTienda() async {
@@ -50,6 +52,20 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
         cargando = false;
       });
     }
+  }
+
+  Future<void> contarNotificaciones() async {
+    if (user == null) return;
+    final snapshot = await FirebaseFirestore.instance
+        .collection('citas')
+        .where('tiendaId', isEqualTo: user!.uid)
+        .where('estado', isEqualTo: 'pendiente')
+        .get();
+
+    if (!mounted) return;
+    setState(() {
+      notificaciones = snapshot.docs.length;
+    });
   }
 
   Future<void> subirLogo() async {
@@ -103,6 +119,36 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
         backgroundColor: Colors.black,
         foregroundColor: Colors.amber,
         actions: [
+          Stack(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.notifications),
+                onPressed: () {
+                  // Aquí podrías navegar a una pantalla de notificaciones o citas pendientes
+                  Navigator.pushNamed(context, '/citas-tienda');
+                },
+              ),
+              if (notificaciones > 0)
+                Positioned(
+                  right: 10,
+                  top: 10,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '$notificaciones',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: cerrarSesion,
@@ -141,7 +187,6 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
               ),
             ),
             const Divider(height: 40, color: Colors.white24),
-
             const Text('Horario de atención', style: TextStyle(color: Colors.amber, fontSize: 18)),
             const SizedBox(height: 8),
             if (horario != null)
@@ -168,7 +213,6 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
             else
               const Text('Horario no configurado', style: TextStyle(color: Colors.white70)),
             const SizedBox(height: 24),
-
             ElevatedButton(
               onPressed: () {
                 Navigator.pushNamed(context, '/gestion-tienda');

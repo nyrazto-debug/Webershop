@@ -60,7 +60,7 @@ class _CitasClienteScreenState extends State<CitasClienteScreen> {
         .doc(empleadoId)
         .collection('citas')
         .doc(citaId)
-        .delete();
+        .update({'estado': 'Cancelada'});
 
     // ✅ Enviar notificación a la tienda
     await NotificacionService.enviarNotificacion(
@@ -118,8 +118,8 @@ class _CitasClienteScreenState extends State<CitasClienteScreen> {
                   subtitle: Text(
                     '${cita['tienda']} | ${cita['empleado']}\n'
                     'Fecha: ${cita['fecha']}\n'
-                    'Hora: ${cita['hora']} | Precio: L${cita['precio']}\n'
-                    'Estado: ${cita['estado']}',
+                    'Hora: ${cita['hora']} | Precio: L${cita['precio'] ?? '0'}\n'
+                    'Estado: ${cita['estado'] ?? 'Activa'}',
                     style: const TextStyle(color: Colors.white70),
                   ),
                   trailing: IconButton(
