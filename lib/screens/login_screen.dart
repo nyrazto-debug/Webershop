@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'main_cliente_screen.dart'; // 🆕 Importamos MainClienteScreen
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,6 +13,24 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+
+  int _indiceSeleccionado = 3;
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _indiceSeleccionado = index;
+    });
+
+    if (index == 0) {
+      Navigator.pushReplacementNamed(context, '/');
+    } else if (index == 1) {
+      Navigator.pushReplacementNamed(context, '/explorar-tiendas');
+    } else if (index == 2) {
+      Navigator.pushReplacementNamed(context, '/carrito');
+    } else if (index == 3) {
+      // Ya estamos en login
+    }
+  }
 
   Future<void> redirigirSegunRol(BuildContext context) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -34,10 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (clienteDoc.exists) {
       if (!context.mounted) return;
       Future.microtask(() {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const MainClienteScreen()),
-        );
+        Navigator.pushReplacementNamed(context, '/perfil-cliente');
       });
       return;
     }
@@ -190,7 +204,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     icon: const Icon(Icons.g_mobiledata, color: Colors.amber, size: 32),
-                    label: const Text('Continúa con Google'),
+                    label: const Text('Continua con Google'),
                     onPressed: loginConGoogle,
                   ),
                 ),
@@ -208,7 +222,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     icon: const Icon(Icons.apple, size: 24),
-                    label: const Text('Continúa con Apple'),
+                    label: const Text('Continua con Apple'),
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Login con Apple no implementado.')),
@@ -240,6 +254,20 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.black,
+        selectedItemColor: Colors.amber,
+        unselectedItemColor: Colors.white70,
+        currentIndex: _indiceSeleccionado,
+        onTap: _onItemTapped,
+        type: BottomNavigationBarType.fixed,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Inicio'),
+          BottomNavigationBarItem(icon: Icon(Icons.storefront), label: 'Tienda'),
+          BottomNavigationBarItem(icon: Icon(Icons.shopping_cart_outlined), label: 'Carrito'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Perfil'),
+        ],
       ),
     );
   }
