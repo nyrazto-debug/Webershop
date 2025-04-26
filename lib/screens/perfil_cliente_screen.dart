@@ -1,9 +1,9 @@
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 
 class PerfilClienteScreen extends StatefulWidget {
   const PerfilClienteScreen({super.key});
@@ -26,53 +26,41 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
   }
 
   Future<void> verificarUsuario() async {
-    try {
-      final currentUser = FirebaseAuth.instance.currentUser;
-      if (currentUser == null) {
-        if (!mounted) return;
-        Navigator.pushReplacementNamed(context, '/login');
-        return;
-      }
-
-      user = currentUser;
-
-      final doc = await FirebaseFirestore.instance.collection('clientes').doc(user!.uid).get();
-      debugPrint('📄 Datos obtenidos del cliente: ${doc.data()}');
-
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) {
       if (!mounted) return;
+      Navigator.pushReplacementNamed(context, '/login');
+      return;
+    }
 
-      if (doc.exists) {
-        final data = doc.data();
-        if (data != null) {
-          setState(() {
-            datosUsuario = data;
-            telefonoController.text = data['telefono'] ?? '';
-            fotoUrl = data['fotoUrl'];
-            cargando = false;
-          });
-        }
-      } else {
-        await FirebaseAuth.instance.signOut();
-        if (!mounted) return;
-        Navigator.pushReplacementNamed(context, '/login');
+    user = currentUser;
+
+    final doc = await FirebaseFirestore.instance.collection('clientes').doc(user!.uid).get();
+    if (!mounted) return;
+
+    if (doc.exists) {
+      final data = doc.data();
+      if (data != null) {
+        setState(() {
+          datosUsuario = data;
+          telefonoController.text = data['telefono'] ?? '';
+          fotoUrl = data['fotoUrl'];
+          cargando = false;
+        });
       }
-    } catch (e) {
-      debugPrint('❌ Error en verificarUsuario(): $e');
+    } else {
+      await FirebaseAuth.instance.signOut();
       if (!mounted) return;
-      setState(() {
-        cargando = false;
-      });
+      Navigator.pushReplacementNamed(context, '/login');
     }
   }
 
   Future<void> guardarTelefono() async {
     final nuevoNumero = telefonoController.text.trim();
-    final currentUser = FirebaseAuth.instance.currentUser;
-
-    if (nuevoNumero.isNotEmpty && currentUser != null) {
+    if (nuevoNumero.isNotEmpty && user != null) {
       await FirebaseFirestore.instance
           .collection('clientes')
-          .doc(currentUser.uid)
+          .doc(user!.uid)
           .update({'telefono': nuevoNumero});
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -84,18 +72,19 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
   Future<void> subirFoto() async {
     final picker = ImagePicker();
     final imagen = await picker.pickImage(source: ImageSource.gallery);
-    final currentUser = FirebaseAuth.instance.currentUser;
+    if (imagen == null || user == null) return;
 
-    if (imagen == null || currentUser == null) return;
+    final ref = FirebaseStorage.instance.ref().child('fotos_perfil/${user!.uid}.jpg');
+    await ref.putFile(File(imagen.path));
+    final url = await ref.getDownloadURL();
 
-    final referencia = FirebaseStorage.instance.ref().child('fotos_perfil/${currentUser.uid}.jpg');
-    await referencia.putFile(File(imagen.path));
-    final urlDescarga = await referencia.getDownloadURL();
-
-    await FirebaseFirestore.instance.collection('clientes').doc(currentUser.uid).update({'fotoUrl': urlDescarga});
+    await FirebaseFirestore.instance
+        .collection('clientes')
+        .doc(user!.uid)
+        .update({'fotoUrl': url});
 
     setState(() {
-      fotoUrl = urlDescarga;
+      fotoUrl = url;
     });
   }
 
@@ -120,9 +109,9 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
+        title: const Text('Perfil del cliente'),
         backgroundColor: Colors.black,
         foregroundColor: Colors.amber,
-        title: const Text('Perfil del cliente'),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -132,28 +121,44 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+        child: ListView(
           children: [
-            GestureDetector(
-              onTap: subirFoto,
-              child: CircleAvatar(
-                radius: 50,
-                backgroundColor: Colors.amber,
-                backgroundImage: fotoUrl != null ? NetworkImage(fotoUrl!) : null,
-                child: fotoUrl == null
-                    ? const Icon(Icons.person, size: 50, color: Colors.black)
-                    : null,
+            Center(
+              child: Column(
+                children: [
+                  GestureDetector(
+                    onTap: subirFoto,
+                    child: CircleAvatar(
+                      radius: 70,
+                      backgroundColor: Colors.amber,
+                      backgroundImage: fotoUrl != null ? NetworkImage(fotoUrl!) : null,
+                      child: fotoUrl == null
+                          ? const Icon(Icons.person, size: 60, color: Colors.black)
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: subirFoto,
+                    icon: const Icon(Icons.add, color: Colors.amber),
+                    label: const Text('Editar', style: TextStyle(color: Colors.amber)),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Colors.amber),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                    ),
+                  ),
+                ],
               ),
             ),
+            const SizedBox(height: 24),
+            Text('Nombre', style: TextStyle(color: Colors.white70)),
+            Text(nombre, style: const TextStyle(color: Colors.white, fontSize: 20)),
             const SizedBox(height: 20),
-            Text('Nombre:', style: TextStyle(color: Colors.amber[200])),
-            Text(nombre, style: const TextStyle(color: Colors.white, fontSize: 18)),
-            const SizedBox(height: 16),
-            Text('Correo:', style: TextStyle(color: Colors.amber[200])),
+            Text('Correo', style: TextStyle(color: Colors.white70)),
             Text(correo, style: const TextStyle(color: Colors.white, fontSize: 18)),
-            const SizedBox(height: 16),
-            Text('Teléfono:', style: TextStyle(color: Colors.amber[200])),
+            const SizedBox(height: 20),
+            Text('Teléfono', style: TextStyle(color: Colors.white70)),
             Row(
               children: [
                 Expanded(
@@ -174,23 +179,10 @@ class _PerfilClienteScreenState extends State<PerfilClienteScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.save, color: Colors.amber),
+                  icon: const Icon(Icons.lock, color: Colors.amber),
                   onPressed: guardarTelefono,
                 ),
               ],
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.pushNamed(context, '/citas-cliente');
-              },
-              icon: const Icon(Icons.calendar_month, color: Colors.black),
-              label: const Text('Mis citas', style: TextStyle(color: Colors.black)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amber,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
             ),
           ],
         ),
