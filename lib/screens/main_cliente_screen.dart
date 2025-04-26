@@ -49,7 +49,7 @@ class _MainClienteScreenState extends State<MainClienteScreen> {
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
+            icon: Icon(Icons.grid_view_outlined), // ✅ Cambiado a ícono moderno
             label: 'Inicio',
           ),
           BottomNavigationBarItem(

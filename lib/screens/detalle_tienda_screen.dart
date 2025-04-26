@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'carrito_screen.dart';
+import 'main_cliente_screen.dart'; // Cambiado: para navegación correcta
 import 'agendar_cita_calendar.dart';
 
 class DetalleTiendaScreen extends StatefulWidget {
@@ -41,6 +41,7 @@ class _DetalleTiendaScreenState extends State<DetalleTiendaScreen> {
       stream: FirebaseFirestore.instance
           .collection('citas')
           .where('clienteId', isEqualTo: uid)
+          .where('estado', isEqualTo: 'pendiente') // Opcional: solo citas activas
           .snapshots(),
       builder: (context, citasSnapshot) {
         int totalCitas = citasSnapshot.data?.docs.length ?? 0;
@@ -81,9 +82,9 @@ class _DetalleTiendaScreenState extends State<DetalleTiendaScreen> {
                       IconButton(
                         icon: const Icon(Icons.shopping_cart_outlined),
                         onPressed: () {
-                          Navigator.push(
+                          Navigator.pushReplacement(
                             context,
-                            MaterialPageRoute(builder: (_) => const CarritoScreen()),
+                            MaterialPageRoute(builder: (_) => const MainClienteScreen(initialIndex: 2)), // Ir a carrito
                           );
                         },
                       ),

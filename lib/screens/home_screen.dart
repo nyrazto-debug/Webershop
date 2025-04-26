@@ -39,20 +39,30 @@ class _HomeScreenState extends State<HomeScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.black, Colors.grey],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Image.asset('assets/logo_wbershop.png', width: 60),
+                    Image.asset('assets/logo_wbershop.png', width: 80),
                     const SizedBox(width: 12),
                     const Expanded(
                       child: Padding(
-                        padding: EdgeInsets.only(top: 12),
+                        padding: EdgeInsets.only(top: 8),
                         child: Text(
                           'Agenda tu cita y ahorra tiempo ya',
-                          style: TextStyle(color: Colors.white70, fontSize: 14),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ),
@@ -62,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 20),
               ImageSlideshow(
                 width: double.infinity,
-                height: 180,
+                height: 200,
                 initialPage: 0,
                 indicatorColor: Colors.amber,
                 indicatorBackgroundColor: Colors.grey,
