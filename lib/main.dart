@@ -10,11 +10,11 @@ import 'screens/pantalla_categorias_tienda.dart';
 import 'screens/citas_tienda.dart';
 import 'screens/carrito_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/recuperar_password_screen.dart'; // ✅ Ruta actualizada y clara
+import 'screens/recuperar_password_screen.dart';
 import 'screens/perfil_cliente_screen.dart';
 import 'screens/citas_cliente_screen.dart';
 import 'screens/gestion_tienda.dart';
-import 'screens/perfil_tienda_publico.dart'; // ✅ Perfil público de tienda
+import 'screens/perfil_tienda_publico.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,8 +38,9 @@ class WbershopApp extends StatelessWidget {
           foregroundColor: Colors.white,
         ),
       ),
-      home: const HomeScreen(),
+      initialRoute: '/',
       routes: {
+        '/': (context) => const HomeScreen(),
         '/seleccion-rol': (context) => const SeleccionRolScreen(),
         '/registro-cliente': (context) => const RegistroClienteScreen(),
         '/registro-tienda': (context) => const RegistroTiendaScreen(),
@@ -47,12 +48,12 @@ class WbershopApp extends StatelessWidget {
         '/perfil-cliente': (context) => const PerfilClienteScreen(),
         '/explorar-tiendas': (context) => const PantallaCategoriasTienda(),
         '/citas-tienda': (context) => const CitasTienda(),
-        '/carrito': (context) => CarritoScreen(),
+        '/carrito': (context) => const CarritoScreen(),
         '/login': (context) => const LoginScreen(),
-        '/recuperar': (context) => const RecuperarContrasenaScreen(), // ✅ Pantalla de recuperación real
+        '/recuperar': (context) => const RecuperarContrasenaScreen(),
         '/citas-cliente': (context) => const CitasClienteScreen(),
         '/gestion-tienda': (context) => const GestionTiendaScreen(),
-        // '/perfil-tienda-publico': no se define directamente porque necesita parámetro
+        // Nota: Perfil tienda público se abre de forma dinámica con parámetros.
       },
     );
   }

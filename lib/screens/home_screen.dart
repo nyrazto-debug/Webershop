@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'pantalla_categorias_tienda.dart';
 import 'perfil_cliente_screen.dart';
+import 'carrito_screen.dart'; // ⬆️ Importante ahora
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -46,8 +47,8 @@ class _HomeScreenState extends State<HomeScreen> {
     pantallas = [
       _pantallaInicio(),
       const PantallaCategoriasTienda(),
-      const Center(child: Text("Carrito", style: TextStyle(color: Colors.white))),
-      const PerfilClienteScreen(), // ✅ Perfil real aquí
+      const CarritoScreen(), // ✅ Ahora si es la pantalla real del carrito
+      const PerfilClienteScreen(),
     ];
   }
 

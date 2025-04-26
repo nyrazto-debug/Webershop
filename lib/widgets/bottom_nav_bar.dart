@@ -8,49 +8,29 @@ import 'package:wbershop/screens/home_screen.dart';
 import 'package:wbershop/screens/perfil_cliente_screen.dart';
 import 'package:wbershop/screens/perfil_tienda_screen.dart';
 
-class BottomNavBar extends StatefulWidget {
+class BottomNavBar extends StatelessWidget {
   final int currentIndex;
 
-  const BottomNavBar({super.key, this.currentIndex = 0});
+  const BottomNavBar({super.key, required this.currentIndex});
 
-  @override
-  State<BottomNavBar> createState() => _BottomNavBarState();
-}
-
-class _BottomNavBarState extends State<BottomNavBar> {
-  int _selectedIndex = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedIndex = widget.currentIndex;
-  }
-
-  void _onItemTapped(int index) async {
-    setState(() {
-      _selectedIndex = index;
-    });
-
+  void _onItemTapped(BuildContext context, int index) async {
     switch (index) {
       case 0:
-        if (!mounted) return;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
         );
         break;
       case 1:
-        if (!mounted) return;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const ExplorarTiendasScreen()),
+          MaterialPageRoute(builder: (_) => const ExplorarTiendasScreen()),
         );
         break;
       case 2:
-        if (!mounted) return;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => CarritoScreen()),
+          MaterialPageRoute(builder: (_) => const CarritoScreen()),
         );
         break;
       case 3:
@@ -58,18 +38,15 @@ class _BottomNavBarState extends State<BottomNavBar> {
         if (uid == null) return;
 
         final tiendaDoc = await FirebaseFirestore.instance.collection('tiendas').doc(uid).get();
-
-        if (!mounted) return;
-
         if (tiendaDoc.exists) {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => const PerfilTiendaScreen()),
+            MaterialPageRoute(builder: (_) => const PerfilTiendaScreen()),
           );
         } else {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => const PerfilClienteScreen()),
+            MaterialPageRoute(builder: (_) => const PerfilClienteScreen()),
           );
         }
         break;
@@ -82,9 +59,9 @@ class _BottomNavBarState extends State<BottomNavBar> {
       backgroundColor: Colors.black,
       selectedItemColor: Colors.amber,
       unselectedItemColor: Colors.white70,
-      currentIndex: _selectedIndex,
-      onTap: _onItemTapped,
+      currentIndex: currentIndex,
       type: BottomNavigationBarType.fixed,
+      onTap: (index) => _onItemTapped(context, index),
       items: const [
         BottomNavigationBarItem(
           icon: Icon(Icons.home),
