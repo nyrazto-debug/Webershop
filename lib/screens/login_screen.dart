@@ -3,83 +3,106 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final TextEditingController emailController = TextEditingController();
-    final TextEditingController passwordController = TextEditingController();
+  State<LoginScreen> createState() => _LoginScreenState();
+}
 
-    Future<void> redirigirSegunRol(BuildContext context) async {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
+class _LoginScreenState extends State<LoginScreen> {
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
-      final firestore = FirebaseFirestore.instance;
+  int _indiceSeleccionado = 3;
 
-      final tiendaDoc = await firestore.collection('tiendas').doc(uid).get();
-      if (tiendaDoc.exists) {
-        if (!context.mounted) return;
-        Future.microtask(() {
-          Navigator.pushReplacementNamed(context, '/perfil-tienda');
-        });
-        return;
-      }
+  void _onItemTapped(int index) {
+    setState(() {
+      _indiceSeleccionado = index;
+    });
 
-      final clienteDoc = await firestore.collection('clientes').doc(uid).get();
-      if (clienteDoc.exists) {
-        if (!context.mounted) return;
-        Future.microtask(() {
-          Navigator.pushReplacementNamed(context, '/perfil-cliente');
-        });
-        return;
-      }
+    if (index == 0) {
+      Navigator.pushReplacementNamed(context, '/');
+    } else if (index == 1) {
+      Navigator.pushReplacementNamed(context, '/explorar-tiendas');
+    } else if (index == 2) {
+      Navigator.pushReplacementNamed(context, '/carrito');
+    } else if (index == 3) {
+      // Ya estamos en login
+    }
+  }
 
+  Future<void> redirigirSegunRol(BuildContext context) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    final firestore = FirebaseFirestore.instance;
+
+    final tiendaDoc = await firestore.collection('tiendas').doc(uid).get();
+    if (tiendaDoc.exists) {
       if (!context.mounted) return;
       Future.microtask(() {
-        Navigator.pushReplacementNamed(context, '/seleccion-rol');
+        Navigator.pushReplacementNamed(context, '/perfil-tienda');
       });
+      return;
     }
 
-    Future<void> loginUsuario() async {
-      try {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(
-          email: emailController.text.trim(),
-          password: passwordController.text.trim(),
-        );
-        if (!context.mounted) return;
-        await redirigirSegunRol(context);
-      } catch (e) {
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al iniciar sesión: $e')),
-        );
-      }
+    final clienteDoc = await firestore.collection('clientes').doc(uid).get();
+    if (clienteDoc.exists) {
+      if (!context.mounted) return;
+      Future.microtask(() {
+        Navigator.pushReplacementNamed(context, '/perfil-cliente');
+      });
+      return;
     }
 
-    Future<void> loginConGoogle() async {
-      try {
-        final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-        if (googleUser == null) return;
+    if (!context.mounted) return;
+    Future.microtask(() {
+      Navigator.pushReplacementNamed(context, '/seleccion-rol');
+    });
+  }
 
-        final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-
-        final credential = GoogleAuthProvider.credential(
-          accessToken: googleAuth.accessToken,
-          idToken: googleAuth.idToken,
-        );
-
-        await FirebaseAuth.instance.signInWithCredential(credential);
-        if (!context.mounted) return;
-        await redirigirSegunRol(context);
-      } catch (e) {
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error con Google: $e')),
-        );
-      }
+  Future<void> loginUsuario() async {
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
+      if (!mounted) return;
+      await redirigirSegunRol(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error al iniciar sesión: $e')),
+      );
     }
+  }
 
+  Future<void> loginConGoogle() async {
+    try {
+      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+      if (googleUser == null) return;
+
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      await FirebaseAuth.instance.signInWithCredential(credential);
+      if (!mounted) return;
+      await redirigirSegunRol(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error con Google: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -231,6 +254,20 @@ class LoginScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.black,
+        selectedItemColor: Colors.amber,
+        unselectedItemColor: Colors.white70,
+        currentIndex: _indiceSeleccionado,
+        onTap: _onItemTapped,
+        type: BottomNavigationBarType.fixed,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Inicio'),
+          BottomNavigationBarItem(icon: Icon(Icons.storefront), label: 'Tienda'),
+          BottomNavigationBarItem(icon: Icon(Icons.shopping_cart_outlined), label: 'Carrito'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Perfil'),
+        ],
       ),
     );
   }
