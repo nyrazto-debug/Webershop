@@ -30,12 +30,11 @@ class LoginScreen extends StatelessWidget {
       if (clienteDoc.exists) {
         if (!context.mounted) return;
         Future.microtask(() {
-          Navigator.pushReplacementNamed(context, '/home');
+          Navigator.pushReplacementNamed(context, '/perfil-cliente');
         });
         return;
       }
 
-      // No tiene perfil registrado
       if (!context.mounted) return;
       Future.microtask(() {
         Navigator.pushReplacementNamed(context, '/seleccion-rol');
@@ -111,7 +110,7 @@ class LoginScreen extends StatelessWidget {
                   controller: emailController,
                   decoration: InputDecoration(
                     hintText: 'Correo electrónico o número de teléfono',
-                    hintStyle: TextStyle(color: Colors.white70),
+                    hintStyle: const TextStyle(color: Colors.white70),
                     filled: true,
                     fillColor: Colors.grey[850],
                     border: OutlineInputBorder(
@@ -128,7 +127,7 @@ class LoginScreen extends StatelessWidget {
                   obscureText: true,
                   decoration: InputDecoration(
                     hintText: 'Contraseña',
-                    hintStyle: TextStyle(color: Colors.white70),
+                    hintStyle: const TextStyle(color: Colors.white70),
                     filled: true,
                     fillColor: Colors.grey[850],
                     suffixIcon: const Icon(Icons.visibility_off, color: Colors.white54),

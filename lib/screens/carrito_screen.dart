@@ -178,43 +178,62 @@ class _CarritoScreenState extends State<CarritoScreen> {
                     return Card(
                       color: Colors.grey[900],
                       margin: const EdgeInsets.only(bottom: 12),
-                      child: ListTile(
-                        title: Text(
-                          cita['servicio'],
-                          style: const TextStyle(color: Colors.white, fontSize: 18),
-                        ),
-                        subtitle: Column(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              '${cita['tiendaNombre']} | ${cita['empleadoNombre']}',
-                              style: const TextStyle(color: Colors.white70),
-                            ),
-                            Text(
-                              'Fecha: ${cita['fecha']} - Hora: ${cita['hora']}',
-                              style: const TextStyle(color: Colors.white70),
-                            ),
-                          ],
-                        ),
-                        trailing: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              'L${cita['precio'].toString()}',
-                              style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              estadoPagado ? 'Pagado' : 'Pendiente',
-                              style: TextStyle(
-                                color: estadoPagado ? Colors.greenAccent : Colors.redAccent,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
+                            // Información de la cita
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    cita['servicio'],
+                                    style: const TextStyle(color: Colors.white, fontSize: 18),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${cita['tiendaNombre']} | ${cita['empleadoNombre']}',
+                                    style: const TextStyle(color: Colors.white70),
+                                  ),
+                                  Text(
+                                    'Fecha: ${cita['fecha']} - Hora: ${cita['hora']}',
+                                    style: const TextStyle(color: Colors.white70),
+                                  ),
+                                ],
                               ),
                             ),
-                            IconButton(
-                              icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
-                              onPressed: () => _eliminarCita(cita['tiendaId'], cita['empleadoId'], cita['id']),
+                            // Precio, estado y botón de eliminar
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  'L${cita['precio'].toString()}',
+                                  style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  estadoPagado ? 'Pagado' : 'Pendiente',
+                                  style: TextStyle(
+                                    color: estadoPagado ? Colors.greenAccent : Colors.redAccent,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                                  onPressed: () => _eliminarCita(
+                                    cita['tiendaId'],
+                                    cita['empleadoId'],
+                                    cita['id'],
+                                  ),
+                                  tooltip: 'Eliminar cita',
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                ),
+                              ],
                             ),
                           ],
                         ),

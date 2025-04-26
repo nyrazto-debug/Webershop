@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'pantalla_categorias_tienda.dart';
+import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
+
+import 'carrito_screen.dart';
 import 'perfil_cliente_screen.dart';
-import 'carrito_screen.dart'; // ⬆️ Importante ahora
+import 'lista_tiendas_por_categoria.dart';
+import 'pantalla_categorias_tienda.dart' as categorias;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,7 +16,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _indiceSeleccionado = 0;
-  late final PageController _pageController;
   late List<Widget> pantallas;
 
   final List<String> imagenes = [
@@ -35,19 +37,10 @@ class _HomeScreenState extends State<HomeScreen> {
       debugPrint('⚠️ No hay usuario autenticado.');
     }
 
-    _pageController = PageController(viewportFraction: 0.85)
-      ..addListener(() {
-        if (_pageController.page == imagenes.length - 1) {
-          Future.delayed(const Duration(milliseconds: 600), () {
-            _pageController.jumpToPage(0);
-          });
-        }
-      });
-
     pantallas = [
       _pantallaInicio(),
-      const PantallaCategoriasTienda(),
-      const CarritoScreen(), // ✅ Ahora si es la pantalla real del carrito
+      const categorias.PantallaCategoriasTienda(),
+      const CarritoScreen(),
       const PerfilClienteScreen(),
     ];
   }
@@ -84,24 +77,24 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            SizedBox(
+            ImageSlideshow(
+              width: double.infinity,
               height: 180,
-              child: PageView.builder(
-                itemCount: imagenes.length,
-                controller: _pageController,
-                itemBuilder: (context, index) {
-                  return Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      image: DecorationImage(
-                        image: AssetImage(imagenes[index]),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  );
-                },
-              ),
+              initialPage: 0,
+              indicatorColor: Colors.amber,
+              indicatorBackgroundColor: Colors.grey,
+              autoPlayInterval: 4000,
+              isLoop: true,
+              children: imagenes
+                  .map((img) => ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.asset(
+                          img,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                        ),
+                      ))
+                  .toList(),
             ),
             const SizedBox(height: 20),
             Padding(
@@ -126,12 +119,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
   }
 
   @override
@@ -165,21 +152,31 @@ class _CategoriaBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.asset(
-              imagen,
-              fit: BoxFit.cover,
-              width: double.infinity,
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ListaTiendasPorCategoria(categoria: nombre),
+          ),
+        );
+      },
+      child: Column(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                imagen,
+                fit: BoxFit.cover,
+                width: double.infinity,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(nombre, style: const TextStyle(color: Colors.white, fontSize: 14)),
-      ],
+          const SizedBox(height: 8),
+          Text(nombre, style: const TextStyle(color: Colors.white, fontSize: 14)),
+        ],
+      ),
     );
   }
 }

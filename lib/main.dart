@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-import 'screens/home_screen.dart';
+import 'screens/main_cliente_screen.dart'; // 🆕 Importamos MainClienteScreen
 import 'screens/seleccion_rol_screen.dart';
 import 'screens/registro_cliente_screen.dart';
 import 'screens/registro_tienda_screen.dart';
@@ -40,7 +40,7 @@ class WbershopApp extends StatelessWidget {
       ),
       initialRoute: '/',
       routes: {
-        '/': (context) => const HomeScreen(),
+        '/': (context) => const MainClienteScreen(), // 🆕 Cambiado aquí
         '/seleccion-rol': (context) => const SeleccionRolScreen(),
         '/registro-cliente': (context) => const RegistroClienteScreen(),
         '/registro-tienda': (context) => const RegistroTiendaScreen(),
@@ -53,7 +53,7 @@ class WbershopApp extends StatelessWidget {
         '/recuperar': (context) => const RecuperarContrasenaScreen(),
         '/citas-cliente': (context) => const CitasClienteScreen(),
         '/gestion-tienda': (context) => const GestionTiendaScreen(),
-        // Nota: Perfil tienda público se abre de forma dinámica con parámetros.
+        // Nota: Perfil tienda público se abre dinámicamente con parámetros.
       },
     );
   }
