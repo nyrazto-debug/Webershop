@@ -15,7 +15,6 @@ class _CarritoScreenState extends State<CarritoScreen> {
   Future<List<Map<String, dynamic>>> obtenerCitas() async {
     if (user == null) return [];
 
-    // Buscar en subcolección 'citas' del empleado
     final tiendaSnapshot = await FirebaseFirestore.instance.collection('tiendas').get();
     List<Map<String, dynamic>> citas = [];
 
@@ -39,18 +38,88 @@ class _CarritoScreenState extends State<CarritoScreen> {
         for (var cita in citasSnapshot.docs) {
           final data = cita.data();
           citas.add({
+            'id': cita.id,
+            'tiendaId': tienda.id,
+            'empleadoId': empleado.id,
             'servicio': data['servicio'] ?? '',
             'tiendaNombre': data['tiendaNombre'] ?? '',
             'empleadoNombre': data['empleadoNombre'] ?? '',
             'fecha': data['fecha'] ?? '',
             'hora': data['hora'] ?? '',
             'precio': data['precio'] ?? 0,
+            'estado': data['estado'] ?? 'pendiente',
           });
         }
       }
     }
 
     return citas;
+  }
+
+  void _eliminarCita(String tiendaId, String empleadoId, String citaId) async {
+    await FirebaseFirestore.instance
+        .collection('tiendas')
+        .doc(tiendaId)
+        .collection('empleados')
+        .doc(empleadoId)
+        .collection('citas')
+        .doc(citaId)
+        .delete();
+
+    setState(() {});
+  }
+
+  void _mostrarOpcionesDePago(double total) {
+    showModalBottomSheet(
+      backgroundColor: Colors.grey[900],
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      context: context,
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Selecciona un método de pago',
+                  style: TextStyle(color: Colors.amber, fontSize: 18)),
+              const SizedBox(height: 20),
+              ListTile(
+                leading: const Icon(Icons.money, color: Colors.amber),
+                title: const Text('Pagar en efectivo', style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Pago en efectivo registrado')),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.account_balance, color: Colors.amber),
+                title: const Text('Transferencia bancaria', style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Pago por transferencia registrado')),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.payment, color: Colors.amber),
+                title: const Text('Pagar desde la app', style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Pago desde app disponible en producción')),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -78,8 +147,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.shopping_cart_outlined,
-                      color: Colors.amber, size: 80),
+                  const Icon(Icons.shopping_cart_outlined, color: Colors.amber, size: 80),
                   const SizedBox(height: 20),
                   const Text(
                     'Carrito vacío - No hay citas agendadas',
@@ -93,8 +161,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
 
           double total = 0;
           for (var cita in citas) {
-            final precio =
-                (cita['precio'] is num) ? cita['precio'].toDouble() : 0.0;
+            final precio = (cita['precio'] is num) ? cita['precio'].toDouble() : 0.0;
             total += precio;
           }
 
@@ -106,28 +173,50 @@ class _CarritoScreenState extends State<CarritoScreen> {
                   itemCount: citas.length,
                   itemBuilder: (context, index) {
                     final cita = citas[index];
+                    final estadoPagado = cita['estado'] == 'pagado';
+
                     return Card(
                       color: Colors.grey[900],
                       margin: const EdgeInsets.only(bottom: 12),
                       child: ListTile(
                         title: Text(
                           cita['servicio'],
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                          ),
+                          style: const TextStyle(color: Colors.white, fontSize: 18),
                         ),
-                        subtitle: Text(
-                          '${cita['tiendaNombre']} | ${cita['empleadoNombre']}\n'
-                          'Fecha: ${cita['fecha']} - Hora: ${cita['hora']}',
-                          style: const TextStyle(color: Colors.white70),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${cita['tiendaNombre']} | ${cita['empleadoNombre']}',
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                            Text(
+                              'Fecha: ${cita['fecha']} - Hora: ${cita['hora']}',
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                          ],
                         ),
-                        trailing: Text(
-                          'L${cita['precio'].toString()}',
-                          style: const TextStyle(
-                            color: Colors.amber,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        trailing: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              'L${cita['precio'].toString()}',
+                              style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              estadoPagado ? 'Pagado' : 'Pendiente',
+                              style: TextStyle(
+                                color: estadoPagado ? Colors.greenAccent : Colors.redAccent,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                              onPressed: () => _eliminarCita(cita['tiendaId'], cita['empleadoId'], cita['id']),
+                            ),
+                          ],
                         ),
                       ),
                     );
@@ -135,25 +224,27 @@ class _CarritoScreenState extends State<CarritoScreen> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 16,
-                  horizontal: 24,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
                 color: Colors.grey[850],
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Total a pagar:',
-                      style: TextStyle(color: Colors.white, fontSize: 18),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Total a pagar:', style: TextStyle(color: Colors.white, fontSize: 18)),
+                        Text('L${total.toStringAsFixed(2)}',
+                            style: const TextStyle(color: Colors.amber, fontSize: 20, fontWeight: FontWeight.bold)),
+                      ],
                     ),
-                    Text(
-                      'L${total.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        color: Colors.amber,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                    ElevatedButton(
+                      onPressed: () => _mostrarOpcionesDePago(total),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.amber,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       ),
+                      child: const Text('Pagar'),
                     ),
                   ],
                 ),
