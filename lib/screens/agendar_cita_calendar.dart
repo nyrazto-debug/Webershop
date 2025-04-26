@@ -19,12 +19,10 @@ class AgendarCitaCalendarScreen extends StatefulWidget {
   });
 
   @override
-  State<AgendarCitaCalendarScreen> createState() =>
-      _AgendarCitaCalendarScreenState();
+  State<AgendarCitaCalendarScreen> createState() => _AgendarCitaCalendarScreenState();
 }
 
-class _AgendarCitaCalendarScreenState
-    extends State<AgendarCitaCalendarScreen> {
+class _AgendarCitaCalendarScreenState extends State<AgendarCitaCalendarScreen> {
   DateTime _fechaSeleccionada = DateTime.now();
   List<String> _horasDisponibles = [];
   String? _horaSeleccionada;
@@ -80,12 +78,10 @@ class _AgendarCitaCalendarScreenState
         .collection('empleados')
         .doc(widget.empleadoId)
         .collection('citas')
-        .where('fecha',
-            isEqualTo: DateFormat('yyyy-MM-dd').format(_fechaSeleccionada))
+        .where('fecha', isEqualTo: DateFormat('yyyy-MM-dd').format(_fechaSeleccionada))
         .get();
 
-    final horasOcupadas =
-        citasSnapshot.docs.map((doc) => doc['hora'] as String).toSet();
+    final horasOcupadas = citasSnapshot.docs.map((doc) => doc['hora'] as String).toSet();
 
     List<String> disponibles = [];
     DateTime actual = horaInicio;
@@ -136,7 +132,7 @@ class _AgendarCitaCalendarScreenState
         .doc(widget.tiendaId)
         .collection('empleados')
         .doc(widget.empleadoId)
-        .collection('servicios') // ✅ CAMBIO CLAVE AQUÍ
+        .collection('servicios')
         .where('nombre', isEqualTo: widget.servicio)
         .limit(1)
         .get();
@@ -154,7 +150,7 @@ class _AgendarCitaCalendarScreenState
       'tiendaId': widget.tiendaId,
       'tiendaNombre': tiendaNombre,
       'empleadoId': widget.empleadoId,
-      'empleadoNombre': empleadoNombre,
+      'empleadoNombre': empleadoNombre, // 🔹 Nuevo campo agregado
       'clienteId': user.uid,
       'clienteNombre': clienteNombre,
       'servicio': widget.servicio,
@@ -167,6 +163,10 @@ class _AgendarCitaCalendarScreenState
     };
 
     await FirebaseFirestore.instance
+        .collection('citas') // 🔹 Aseguramos guardar en la colección global de citas
+        .add(cita);
+
+    await FirebaseFirestore.instance
         .collection('tiendas')
         .doc(widget.tiendaId)
         .collection('empleados')
@@ -177,7 +177,7 @@ class _AgendarCitaCalendarScreenState
     await NotificacionService.enviarNotificacion(
       tiendaId: widget.tiendaId,
       mensaje:
-          'Nueva cita: $clienteNombre agendó "$widget.servicio" para el ${DateFormat('yyyy-MM-dd').format(_fechaSeleccionada)} a las $_horaSeleccionada.',
+          'Nueva cita: $clienteNombre reservó "$widget.servicio" con $empleadoNombre para el ${DateFormat('yyyy-MM-dd').format(_fechaSeleccionada)} a las $_horaSeleccionada.',
     );
 
     if (!mounted) return;
@@ -243,8 +243,7 @@ class _AgendarCitaCalendarScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.amber,
                 foregroundColor: Colors.black,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
               ),
               child: const Text('Confirmar cita'),
             ),

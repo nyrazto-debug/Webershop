@@ -139,6 +139,7 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
+        automaticallyImplyLeading: false, // 🛑 Quitamos la flecha de retroceso
         title: const Text('Perfil de la tienda'),
         backgroundColor: Colors.black,
         foregroundColor: Colors.amber,
@@ -165,7 +166,7 @@ class _PerfilTiendaScreenState extends State<PerfilTiendaScreen> {
                               return ListTile(
                                 title: Text(cita['servicio'] ?? 'Servicio'),
                                 subtitle: Text(
-                                  'Fecha: ${cita['fecha']}\nHora: ${cita['hora']}',
+                                  'Empleado: ${cita['empleadoNombre'] ?? 'Empleado'}\nFecha: ${cita['fecha']}\nHora: ${cita['hora']}',
                                 ),
                               );
                             }).toList(),
