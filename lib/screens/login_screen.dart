@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'main_cliente_screen.dart'; // ✅ Importamos bien
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -13,24 +14,6 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-
-  int _indiceSeleccionado = 3;
-
-  void _onItemTapped(int index) {
-    setState(() {
-      _indiceSeleccionado = index;
-    });
-
-    if (index == 0) {
-      Navigator.pushReplacementNamed(context, '/');
-    } else if (index == 1) {
-      Navigator.pushReplacementNamed(context, '/explorar-tiendas');
-    } else if (index == 2) {
-      Navigator.pushReplacementNamed(context, '/carrito');
-    } else if (index == 3) {
-      // Ya estamos en login
-    }
-  }
 
   Future<void> redirigirSegunRol(BuildContext context) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -51,7 +34,12 @@ class _LoginScreenState extends State<LoginScreen> {
     if (clienteDoc.exists) {
       if (!context.mounted) return;
       Future.microtask(() {
-        Navigator.pushReplacementNamed(context, '/perfil-cliente');
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const MainClienteScreen(initialIndex: 3), // ✅ Vamos directo al tab Perfil
+          ),
+        );
       });
       return;
     }
@@ -128,7 +116,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   radius: 50,
                 ),
                 const SizedBox(height: 30),
-
                 TextField(
                   controller: emailController,
                   decoration: InputDecoration(
@@ -144,7 +131,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: const TextStyle(color: Colors.white),
                 ),
                 const SizedBox(height: 16),
-
                 TextField(
                   controller: passwordController,
                   obscureText: true,
@@ -162,7 +148,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: const TextStyle(color: Colors.white),
                 ),
                 const SizedBox(height: 24),
-
                 SizedBox(
                   width: double.infinity,
                   height: 48,
@@ -179,7 +164,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
                 Row(
                   children: const [
                     Expanded(child: Divider(color: Colors.white24)),
@@ -191,7 +175,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-
                 SizedBox(
                   width: double.infinity,
                   height: 48,
@@ -204,12 +187,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     icon: const Icon(Icons.g_mobiledata, color: Colors.amber, size: 32),
-                    label: const Text('Continua con Google'),
+                    label: const Text('Continúa con Google'),
                     onPressed: loginConGoogle,
                   ),
                 ),
                 const SizedBox(height: 12),
-
                 SizedBox(
                   width: double.infinity,
                   height: 48,
@@ -222,7 +204,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     icon: const Icon(Icons.apple, size: 24),
-                    label: const Text('Continua con Apple'),
+                    label: const Text('Continúa con Apple'),
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Login con Apple no implementado.')),
@@ -231,7 +213,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
-
                 const Text('¿Aún no tienes cuenta?', style: TextStyle(color: Colors.white70)),
                 GestureDetector(
                   onTap: () => Navigator.pushNamed(context, '/seleccion-rol'),
@@ -241,7 +222,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
                 const Text('¿Olvidaste tu contraseña?', style: TextStyle(color: Colors.white70)),
                 GestureDetector(
                   onTap: () => Navigator.pushNamed(context, '/recuperar'),
@@ -254,20 +234,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: Colors.black,
-        selectedItemColor: Colors.amber,
-        unselectedItemColor: Colors.white70,
-        currentIndex: _indiceSeleccionado,
-        onTap: _onItemTapped,
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Inicio'),
-          BottomNavigationBarItem(icon: Icon(Icons.storefront), label: 'Tienda'),
-          BottomNavigationBarItem(icon: Icon(Icons.shopping_cart_outlined), label: 'Carrito'),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Perfil'),
-        ],
       ),
     );
   }
