@@ -9,7 +9,7 @@ import 'package:wbershop/screens/agregar_servicio_empleado.dart';
 import 'package:wbershop/screens/ver_servicios_empleado.dart';
 import 'package:wbershop/screens/configurar_horario_empleado.dart';
 import 'package:wbershop/screens/subir_imagenes_tienda_screen.dart';
-import 'package:wbershop/screens/configurar_horario_tienda_screen.dart'; // <-- NUEVO IMPORT
+import 'package:wbershop/screens/configurar_horario_tienda_screen.dart';
 
 class GestionTiendaScreen extends StatefulWidget {
   const GestionTiendaScreen({super.key});
@@ -295,17 +295,29 @@ class _GestionTiendaScreenState extends State<GestionTiendaScreen> {
             for (var empleado in empleados)
               Card(
                 color: Colors.grey[850],
-                child: ListTile(
-                  leading: empleado['fotoUrl'] != null
-                      ? CircleAvatar(backgroundImage: NetworkImage(empleado['fotoUrl']))
-                      : const CircleAvatar(child: Icon(Icons.person)),
-                  title: Text(
-                    empleado['nombre'] ?? '',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
+                margin: const EdgeInsets.symmetric(vertical: 6),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
                     children: [
+                      CircleAvatar(
+                        radius: 24,
+                        backgroundImage: empleado['fotoUrl'] != null
+                            ? NetworkImage(empleado['fotoUrl'])
+                            : null,
+                        child: empleado['fotoUrl'] == null
+                            ? const Icon(Icons.person)
+                            : null,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          empleado['nombre'] ?? '',
+                          style: const TextStyle(color: Colors.white, fontSize: 16),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ),
                       IconButton(
                         icon: const Icon(Icons.build, color: Colors.amber),
                         onPressed: () {

@@ -22,10 +22,12 @@ class PantallaCategoriasTienda extends StatelessWidget {
           }
 
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(child: Text(
-              'No hay categorías registradas',
-              style: TextStyle(color: Colors.white70),
-            ));
+            return const Center(
+              child: Text(
+                'No hay categorías registradas',
+                style: TextStyle(color: Colors.white70),
+              ),
+            );
           }
 
           final categorias = snapshot.data!.docs.map((doc) => doc['nombre'] as String).toList();
@@ -73,6 +75,8 @@ class ListaTiendasPorCategoria extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final filtroCategoria = categoria.toLowerCase().trim(); // Estándar para comparación
+
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -83,7 +87,7 @@ class ListaTiendasPorCategoria extends StatelessWidget {
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
             .collection('tiendas')
-            .where('categoria', isEqualTo: categoria)
+            .where('categoria', isEqualTo: filtroCategoria)
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -92,8 +96,10 @@ class ListaTiendasPorCategoria extends StatelessWidget {
 
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return Center(
-              child: Text('No hay tiendas en esta categoría',
-                  style: TextStyle(color: Colors.white70)),
+              child: Text(
+                'No hay tiendas en esta categoría',
+                style: TextStyle(color: Colors.white70),
+              ),
             );
           }
 

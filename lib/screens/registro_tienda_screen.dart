@@ -31,6 +31,7 @@ class _RegistroTiendaScreenState extends State<RegistroTiendaScreen> {
     'Tatuadores',
     'Clínicas',
     'Spas',
+    'Agregar nueva categoría...'
   ];
 
   Future<void> agregarNuevaCategoria() async {
@@ -106,7 +107,7 @@ class _RegistroTiendaScreenState extends State<RegistroTiendaScreen> {
         'correo': correo,
         'telefono': telefono,
         'direccion': ubicacion,
-        'categoria': categoriaSeleccionada,
+        'categoria': categoriaSeleccionada!.toLowerCase().trim(), // ✅ Corregido
         'uid': cred.user!.uid,
         'tipo': 'tienda',
         'logoUrl': '',

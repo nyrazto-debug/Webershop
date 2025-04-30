@@ -11,6 +11,13 @@ class CarritoScreen extends StatefulWidget {
 
 class _CarritoScreenState extends State<CarritoScreen> {
   final user = FirebaseAuth.instance.currentUser;
+  late Future<List<Map<String, dynamic>>> _citasFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _citasFuture = obtenerCitas();
+  }
 
   Future<List<Map<String, dynamic>>> obtenerCitas() async {
     if (user == null) return [];
@@ -33,6 +40,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
             .doc(empleado.id)
             .collection('citas')
             .where('clienteId', isEqualTo: user!.uid)
+            .where('estado', isEqualTo: 'pendiente') // solo citas activas
             .get();
 
         for (var cita in citasSnapshot.docs) {
@@ -66,7 +74,9 @@ class _CarritoScreenState extends State<CarritoScreen> {
         .doc(citaId)
         .delete();
 
-    setState(() {});
+    setState(() {
+      _citasFuture = obtenerCitas();
+    });
   }
 
   void _mostrarOpcionesDePago(double total) {
@@ -132,7 +142,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
         foregroundColor: Colors.amber,
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: obtenerCitas(),
+        future: _citasFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
@@ -183,7 +193,6 @@ class _CarritoScreenState extends State<CarritoScreen> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Información de la cita
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,7 +213,6 @@ class _CarritoScreenState extends State<CarritoScreen> {
                                 ],
                               ),
                             ),
-                            // Precio, estado y botón de eliminar
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
