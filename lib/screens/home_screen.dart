@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
-
 import 'lista_tiendas_por_categoria.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -102,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: const [
                     _CategoriaBox(nombre: 'Barberías', imagen: 'assets/cat_barberias.png'),
                     _CategoriaBox(nombre: 'Salones', imagen: 'assets/cat_salones.png'),
-                    _CategoriaBox(nombre: 'Spa', imagen: 'assets/cat_spa.png'),
+                    _CategoriaBox(nombre: 'Spas', imagen: 'assets/cat_spa.png'), // ✅ corregido
                     _CategoriaBox(nombre: 'Veterinarias', imagen: 'assets/cat_veterinarias.png'),
                   ],
                 ),

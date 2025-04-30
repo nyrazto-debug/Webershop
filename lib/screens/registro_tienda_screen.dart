@@ -107,7 +107,7 @@ class _RegistroTiendaScreenState extends State<RegistroTiendaScreen> {
         'correo': correo,
         'telefono': telefono,
         'direccion': ubicacion,
-        'categoria': categoriaSeleccionada!.toLowerCase().trim(), // ✅ Corregido
+        'categoria': categoriaSeleccionada!.trim(), // ✅ Corregido: sin toLowerCase
         'uid': cred.user!.uid,
         'tipo': 'tienda',
         'logoUrl': '',
